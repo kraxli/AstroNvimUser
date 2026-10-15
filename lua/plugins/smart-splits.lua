@@ -1,9 +1,13 @@
 ---@type LazySpec
 return {
-  "mrjones2014/smart-splits.nvim",
-  build = "./kitty/install-kittens.bash",
-  opts = { at_edge = "stop" },
+  "smart-splits-nvim/smart-splits.nvim",
+  event = vim.env.KITTY_LISTEN_ON and "VeryLazy" or nil,
+  opts = {
+    move = { at_edge = "stop" },
+    mux = { backend = "smart-splits-backend-kitty" },
+  },
   specs = {
+    { "smart-splits-nvim/backend-kitty", opts = {} },
     {
       "AstroNvim/astrocore",
       opts = {
