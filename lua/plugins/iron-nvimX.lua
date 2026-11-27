@@ -11,6 +11,16 @@ local newlines = vim.fn.has "win64" == 1 and "" or {}  -- windows: "", "r", or "
 
 -- python command
 local function py_command()
+  -- uv project: uv on PATH and a uv.lock in cwd or any parent directory
+  if vim.fn.executable "uv" == 1 then
+    local lock = vim.fs.find("uv.lock", { upward = true, path = vim.fn.getcwd() })[1]
+    if lock then
+      local root = vim.fs.dirname(lock)
+      -- `--with ipython` makes ipython available even if it is not a project dependency
+      return { "uv", "run", "--project", root, "--with", "ipython", "ipython", "--pylab=qt", "--no-autoindent" }
+    end
+  end
+
   local ipython = vim.fn.exepath "ipython"
   if ipython == "" then ipython = vim.fn.exepath "ipython3" end
   if ipython ~= "" then return { ipython, "--pylab=qt", "--no-autoindent" } end

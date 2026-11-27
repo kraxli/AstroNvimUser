@@ -1,8 +1,84 @@
 local prefix = "<leader>v"
 
+-- packages added to every new uv project (UVInit) and via default_modules()
+local default_packages = { "matplotlib", "polars", "pyarrow", "pyqt5" }
+
+-- directory nvim was started in (this file is read at startup by lazy.nvim);
+-- all uv project commands below operate on this directory only, never on a parent
+local start_dir = vim.fn.getcwd()
+
+-- files/dirs created by `uv init` that belong to the uv project itself (removed by delete_project)
+local uv_project_files = { "pyproject.toml", "uv.lock", ".venv", ".python-version" }
+
+local function in_start_dir(cmd) return "cd " .. vim.fn.shellescape(start_dir) .. " && " .. cmd end
+
+local function uv_add_defaults_cmd()
+  return "uv add " .. table.concat(vim.tbl_map(vim.fn.shellescape, default_packages), " ")
+end
+
+local function has_project() return vim.fn.filereadable(start_dir .. "/pyproject.toml") == 1 end
+
+local function check_uv()
+  if vim.fn.executable "uv" == 1 then return true end
+  vim.notify("uv not found on PATH", vim.log.levels.ERROR)
+  return false
+end
+
+-- add/install the default packages to the uv project in start_dir (creates .venv if missing)
+local function default_modules()
+  if not check_uv() then return end
+  if not has_project() then
+    return vim.notify("No uv project in " .. start_dir .. "; use UVInit first", vim.log.levels.WARN)
+  end
+  require("uv").run_command(in_start_dir(uv_add_defaults_cmd()))
+end
+
+-- init a uv project in start_dir (if none exists there yet) and add the default packages
+local function uv_init()
+  if not check_uv() then return end
+  if has_project() then
+    vim.notify("uv project exists in " .. start_dir .. "; adding default packages only", vim.log.levels.INFO)
+    require("uv").run_command(in_start_dir(uv_add_defaults_cmd()))
+  else
+    -- --no-workspace: never become a member of a workspace found in a parent directory
+    require("uv").run_command(in_start_dir("uv init --no-workspace && " .. uv_add_defaults_cmd()))
+  end
+end
+
+-- delete the uv project in start_dir (pyproject.toml, uv.lock, .venv, .python-version) after confirmation;
+-- other files created by `uv init` (main.py, README.md, .gitignore, .git) are left untouched
+local function delete_project()
+  local existing = vim.tbl_filter(
+    function(f) return vim.uv.fs_stat(start_dir .. "/" .. f) ~= nil end,
+    uv_project_files
+  )
+  if #existing == 0 then return vim.notify("No uv project files in " .. start_dir, vim.log.levels.WARN) end
+
+  local msg = "Delete uv project in " .. start_dir .. "?\n  " .. table.concat(existing, "\n  ")
+  if vim.fn.confirm(msg, "&Yes\n&No", 2) ~= 1 then return end
+
+  for _, f in ipairs(existing) do
+    vim.fn.delete(start_dir .. "/" .. f, "rf")
+  end
+  -- drop the venv activation if it pointed at the deleted .venv
+  local venv = start_dir .. "/.venv"
+  if vim.env.VIRTUAL_ENV == venv then
+    vim.env.PATH = vim.env.PATH:gsub(vim.pesc(venv .. "/bin") .. ":?", "")
+    vim.env.VIRTUAL_ENV = nil
+  end
+  vim.notify("Deleted: " .. table.concat(existing, ", "), vim.log.levels.INFO)
+end
+
 return {
   "benomahony/uv.nvim",
   ft = { "python", "quarto" },
+  -- also load on these keys/commands so they work from any buffer (not only python files)
+  cmd = { "UVInit", "UVAddDefaults", "UVDeleteProject" },
+  keys = {
+    { prefix .. "i", uv_init, desc = "UV Init (+ default packages)" },
+    { prefix .. "M", default_modules, desc = "UV add default modules" },
+    { prefix .. "D", delete_project, desc = "UV delete project" },
+  },
   dependencies = {
     "folke/snacks.nvim",
     -- "nvim-telescope/telescope.nvim"
@@ -31,7 +107,7 @@ return {
         run_selection = true, -- Run selected code (<leader>xs)
         run_function = true, -- Run function (<leader>xf)
         venv = true, -- Environment management (<leader>xe)
-        init = true, -- Initialize uv project (<leader>xi)
+        init = false, -- own UVInit / <prefix>i below (adds default packages)
         add = true, -- Add a package (<leader>xa)
         remove = true, -- Remove a package (<leader>xd)
         sync = true, -- Sync packages (<leader>xc)
@@ -53,5 +129,10 @@ return {
         notification_timeout = 10000,
       },
     }
+
+    -- own UVInit (plugin's version fails in existing projects) + default packages
+    vim.api.nvim_create_user_command("UVInit", uv_init, { force = true, desc = "uv init + add default packages" })
+    vim.api.nvim_create_user_command("UVAddDefaults", default_modules, { desc = "uv add default packages" })
+    vim.api.nvim_create_user_command("UVDeleteProject", delete_project, { desc = "delete uv project in start dir" })
   end,
 }
