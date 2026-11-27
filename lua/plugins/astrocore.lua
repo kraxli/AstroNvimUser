@@ -21,6 +21,13 @@ return {
         },
       },
       rooter = {
+        -- the nearest directory containing ANY of the markers in a group wins
+        -- (one group => a sub-project with pyproject.toml/uv.lock beats a parent .git)
+        detector = {
+          { ".git", "pyproject.toml", "uv.lock", ".gitignore", "_darcs", ".hg", ".bzr", ".svn" },
+          "lsp", -- fallback: workspace of running language servers
+          { "lua", "Makefile", "package.json" },
+        },
         ignore = { servers = { "julials" } },
         autochdir = true,
       },
