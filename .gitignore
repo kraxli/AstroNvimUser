@@ -6,5 +6,6 @@
 
 user/
 .claude/
+.github/
 
 node_modules
