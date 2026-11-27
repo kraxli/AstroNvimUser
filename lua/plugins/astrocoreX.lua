@@ -114,8 +114,9 @@ return {
         },
         -- terminal mappings
         t = {
+          -- no single <Esc> mapping: let TUIs (AI CLIs, lazygit, fzf, ...) receive <Esc>
           ["jj"] = { "<C-\\><C-n>", desc = "Terminal normal mode" },
-          ["<esc>"] = { "<C-\\><C-n>", desc = "Terminal normal mode" }, -- ["<esc><esc>"]
+          ["<Esc><Esc>"] = { "<C-\\><C-n>", desc = "Terminal normal mode" },
           ["<C-n>"] = { "<C-\\><C-n>", desc = "Terminal normal mode" },
           ["<C-q>"] = { "<C-\\><C-n>:q<CR>", desc = "Terminal quit" }, -- :close
           ["<C-Q>"] = { "<C-\\><C-n>:bd!<CR>", desc = "Terminal delete" },

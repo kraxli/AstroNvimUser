@@ -3,7 +3,17 @@ return {
   "folke/sidekick.nvim",
   -- enables = false,
   ---@type sidekick.Config
-  opts = {},
+  opts = {
+    cli = {
+      win = {
+        keys = {
+          -- <c-q> hides the CLI window in terminal mode too (like the global `t` <C-q> = :q)
+          stopinsert = false,
+          hide_ctrl_q = { "<c-q>", "hide", mode = "nt", desc = "hide the terminal window" },
+        },
+      },
+    },
+  },
   specs = {
     {
       "AstroNvim/astrocore",
