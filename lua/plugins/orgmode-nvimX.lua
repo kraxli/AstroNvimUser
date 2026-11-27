@@ -10,6 +10,7 @@ vim.keymap.set("n", "<leader>oo", cmd_open_org_actions .. "<CR>", { noremap = tr
 return {
   {
     "nvim-orgmode/orgmode",
+    enabled = false,
     branch = "master",
     event = "VeryLazy",
     config = function()
