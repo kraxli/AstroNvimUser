@@ -12,7 +12,7 @@ return {
       opts = {
         mappings = {
           n = {
-            [prefix] = { desc = "Venv & Uv" },
+            [prefix] = { desc = "Environment" }, -- group only: no mapping on <leader>v itself
             [prefix .. "v"] = { "<Cmd>VenvSelect<CR>", desc = "Activate virtual environment" },
           },
         },

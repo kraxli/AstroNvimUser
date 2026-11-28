@@ -80,6 +80,7 @@ return {
     { prefix .. "i", uv_init, desc = "UV Init (+ default packages)" },
     { prefix .. "M", default_modules, desc = "UV add default modules" },
     { prefix .. "D", delete_project, desc = "UV delete project" },
+    { prefix .. "u", function() Snacks.picker.pick "uv_commands" end, desc = "UV commands (selection)" },
   },
   dependencies = {
     "folke/snacks.nvim",
@@ -104,7 +105,7 @@ return {
       -- keymaps = false  -- Disable all keymaps
       keymaps = {
         prefix = prefix, -- Main prefix for uv commands
-        commands = true, -- Show uv commands menu (<leader>x)
+        commands = false, -- would map <leader>v itself; uv commands menu is on <prefix>u (keys above)
         run_file = true, -- Run current file (<leader>xr)
         run_selection = true, -- Run selected code (<leader>xs)
         run_function = true, -- Run function (<leader>xf)

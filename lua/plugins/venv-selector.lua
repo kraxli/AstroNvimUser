@@ -21,7 +21,7 @@ return {
       opts = {
         mappings = {
           n = {
-            ["<Leader>v"] = { "<Cmd>VenvSelect<CR>", desc = "Activate virtual environment" },
+            -- no <Leader>v mapping here: it is the "Environment" group, VenvSelect is on <Leader>vv (venv-selectorX.lua)
           },
         },
       },
