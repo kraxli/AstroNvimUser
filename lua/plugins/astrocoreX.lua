@@ -10,6 +10,28 @@ return {
           spellfile = vim.fn.expand "~/.config/nvim/spell/en.utf-8.add",
         },
       },
+      autocmds = {
+        -- let these TUIs receive <Esc> themselves instead of leaving terminal mode
+        terminal_esc_passthrough = {
+          {
+            event = "FileType",
+            pattern = "sidekick_terminal",
+            desc = "Pass <Esc> through to sidekick CLI",
+            callback = function(args)
+              vim.keymap.set("t", "<Esc>", "<Esc>", { buffer = args.buf, nowait = true, desc = "Send <Esc> to CLI" })
+            end,
+          },
+          {
+            event = "TermOpen",
+            desc = "Pass <Esc> through to lazygit",
+            callback = function(args)
+              if vim.api.nvim_buf_get_name(args.buf):find("lazygit", 1, true) then
+                vim.keymap.set("t", "<Esc>", "<Esc>", { buffer = args.buf, nowait = true, desc = "Send <Esc> to lazygit" })
+              end
+            end,
+          },
+        },
+      },
       filetypes = {
         extension = {
           qmd = "quarto",
@@ -114,12 +136,14 @@ return {
         },
         -- terminal mappings
         t = {
-          -- no single <Esc> mapping: let TUIs (AI CLIs, lazygit, fzf, ...) receive <Esc>
+          -- <Esc> enters normal mode in terminals; sidekick + lazygit get <Esc> passed through
+          -- (buffer-local override, see autocmds.terminal_esc_passthrough below)
           ["jj"] = { "<C-\\><C-n>", desc = "Terminal normal mode" },
-          ["<Esc><Esc>"] = { "<C-\\><C-n>", desc = "Terminal normal mode" },
+          ["<Esc>"] = { "<C-\\><C-n>", desc = "Terminal normal mode" },
           ["<C-n>"] = { "<C-\\><C-n>", desc = "Terminal normal mode" },
           ["<C-q>"] = { "<C-\\><C-n>:q<CR>", desc = "Terminal quit" }, -- :close
-          ["<C-Q>"] = { "<C-\\><C-n>:bd!<CR>", desc = "Terminal delete" },
+          -- (was <C-Q>, which is the same key as <C-q> and clashed with "Terminal quit")
+          ["<C-x>"] = { "<C-\\><C-n>:bd!<CR>", desc = "Terminal delete" },
           ["<C-BS>"] = { "<C-\\><C-n>", desc = "Terminal normal mode" },
         },
         v = {
