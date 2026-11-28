@@ -23,6 +23,7 @@ require "lazy_setup"
 pcall(require, "raw")
 pcall(require, "commands")
 pcall(require, "utils")
+pcall(function() require("confirm_popup").setup() end) -- popup for "Save changes?" prompts
 
 -- fix options which get overwritten
 vim.cmd.colorscheme "catppuccin-macchiato" -- mocha latte

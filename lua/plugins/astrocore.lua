@@ -119,6 +119,9 @@ return {
           ["<C-Q>"] = false,
           ["<C-S>"] = false,
           ["q:"] = ":",
+          -- quit with "Save changes?" popup (lua/confirm_popup.lua) instead of the cmdline dialog
+          -- (<leader>q is disabled in astrocoreX.lua and used as quarto prefix)
+          ["<Leader>Q"] = { function() require("confirm_popup").quit_all() end, desc = "Exit AstroNvim" },
           -- better buffer navigation
           ["L"] = { function() require("astrocore.buffer").nav(vim.v.count1) end, desc = "Next buffer" },
           ["H"] = { function() require("astrocore.buffer").nav(-vim.v.count1) end, desc = "Previous buffer" },
