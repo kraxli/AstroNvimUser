@@ -1,7 +1,8 @@
 local prefix = "<leader>v"
 
 -- packages added to every new uv project (UVInit) and via default_modules()
-local default_packages = { "matplotlib", "polars", "pyarrow", "pyqt5", "visidata" }
+local default_packages = { "matplotlib", "polars", "pyarrow", "pyqt5", "visidata", "openpyxl", "ipython", "fastexcel", "great-tables", "xlsxwriter", "pandas" }
+-- more packages: pytest  plotnine plotly jupyter ninejs
 
 -- directory nvim was started in (this file is read at startup by lazy.nvim);
 -- all uv project commands below operate on this directory only, never on a parent
