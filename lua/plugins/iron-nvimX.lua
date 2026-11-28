@@ -9,28 +9,102 @@ local newlines = vim.fn.has "win64" == 1 and "" or {}  -- windows: "", "r", or "
 -- https://www.playfulpython.com/configuring-neovim-as-a-python-ide/
 -- https://github.com/akinsho/toggleterm.nvim/wiki/Tips-and-Tricks#using-toggleterm-with-powershell
 
--- python command
-local function py_command()
-  -- uv project: uv on PATH and a uv.lock in cwd or any parent directory
-  if vim.fn.executable "uv" == 1 then
-    local lock = vim.fs.find("uv.lock", { upward = true, path = vim.fn.getcwd() })[1]
-    if lock then
-      local root = vim.fs.dirname(lock)
-      -- `--with ipython` makes ipython available even if it is not a project dependency
-      return { "uv", "run", "--project", root, "--with", "ipython", "ipython", "--pylab=qt", "--no-autoindent" }
-    end
-  end
+-- python commands -------------------------------------------------------------
+local ipython_args = { "--pylab=qt", "--no-autoindent" }
 
+local function find_ipython()
   local ipython = vim.fn.exepath "ipython"
   if ipython == "" then ipython = vim.fn.exepath "ipython3" end
-  if ipython ~= "" then return { ipython, "--pylab=qt", "--no-autoindent" } end
+  return ipython ~= "" and ipython or nil
+end
 
+local function find_python()
   local python = vim.fn.exepath(is_mswindows and "python" or "python3")
   if python == "" then python = vim.fn.exepath "python" end
-  if python ~= "" then return { python, "-i" } end
-
-  error("iron.nvim: Python REPL requires ipython or python on PATH")
+  return python ~= "" and python or nil
 end
+
+-- ipython via uv; uses the uv project (uv.lock) in cwd or a parent dir if there is one.
+-- `--with ipython` makes ipython available even if it is not a project dependency
+local function uv_command()
+  if vim.fn.executable "uv" ~= 1 then return nil end
+  local cmd = { "uv", "run" }
+  local lock = vim.fs.find("uv.lock", { upward = true, path = vim.fn.getcwd() })[1]
+  if lock then vim.list_extend(cmd, { "--project", vim.fs.dirname(lock) }) end
+  return vim.list_extend(cmd, { "--with", "ipython", "ipython", unpack(ipython_args) })
+end
+
+local function ipython_command()
+  local ipython = find_ipython()
+  return ipython and { ipython, unpack(ipython_args) } or nil
+end
+
+local function python_command()
+  local python = find_python()
+  return python and { python, "-i" } or nil
+end
+
+-- default ("auto"): uv if in a uv project, else ipython, else plain python
+local function py_command()
+  if vim.fn.executable "uv" == 1 and vim.fs.find("uv.lock", { upward = true, path = vim.fn.getcwd() })[1] then
+    return uv_command()
+  end
+  return ipython_command() or python_command()
+end
+
+-- selectable python REPL backends (<prefix>P / :IronPythonSelect)
+local py_backends = {
+  auto = { desc = "auto (uv project > ipython > python)", cmd = py_command },
+  uv = { desc = "uv run ipython", cmd = uv_command },
+  ipython = { desc = "ipython", cmd = ipython_command },
+  python = { desc = "plain python -i", cmd = python_command },
+}
+local py_backend_order = { "auto", "uv", "ipython", "python" }
+local py_backend = "auto"
+
+-- command used by iron for the python repl
+local function py_repl_command()
+  local cmd = py_backends[py_backend].cmd()
+  if not cmd then error("iron.nvim: python backend '" .. py_backend .. "' is not available (not on PATH)") end
+  return cmd
+end
+
+-- switch backend; offers to restart a running python REPL so the change takes effect
+local function set_py_backend(name)
+  if not py_backends[name] then return vim.notify("Unknown python backend: " .. name, vim.log.levels.ERROR) end
+  if not py_backends[name].cmd() then
+    return vim.notify("Python backend '" .. name .. "' is not available (not on PATH)", vim.log.levels.ERROR)
+  end
+  py_backend = name
+  vim.notify("Iron python REPL: " .. py_backends[name].desc, vim.log.levels.INFO)
+
+  local ok, state = pcall(require, "iron.state")
+  if not ok then return end
+  local meta = state.get_repl "python"
+  if not require("iron.lowlevel").repl_exists(meta) then return end
+
+  -- vim.ui.select is rendered as a popup (snacks picker) instead of the cmdline prompt of vim.fn.confirm
+  vim.ui.select({ "Yes", "No" }, { prompt = "Restart the running python REPL with " .. name .. "?" }, function(choice)
+    if choice ~= "Yes" then return end
+    vim.schedule(function()
+      if require("iron.lowlevel").repl_exists(meta) then vim.api.nvim_buf_delete(meta.bufnr, { force = true }) end
+      require("iron.core").repl_for "python"
+    end)
+  end)
+end
+
+local function select_py_backend()
+  vim.ui.select(py_backend_order, {
+    prompt = "Python REPL (current: " .. py_backend .. ")",
+    format_item = function(name)
+      local available = py_backends[name].cmd() and "" or "  [not available]"
+      return (name == py_backend and "* " or "  ") .. py_backends[name].desc .. available
+    end,
+  }, function(choice)
+    if choice then vim.schedule(function() set_py_backend(choice) end) end
+  end)
+end
+
 local r_command = "R"
 
 if is_mswindows then
@@ -234,8 +308,15 @@ return {
   "Vigemus/iron.nvim",
   ft = file_types,
   -- ft = vim.fn.has('unix') == 1 and { "python", "R", "r" } or { "python" },
-  cmd = { "IronRepl" },
+  cmd = { "IronRepl", "IronPythonSelect" },
+  keys = {
+    { prefix .. "P", select_py_backend, desc = "Select python REPL (uv/ipython/python)" },
+  },
   config = function()
+    vim.api.nvim_create_user_command("IronPythonSelect", function(o)
+      if o.args ~= "" then set_py_backend(o.args) else select_py_backend() end
+    end, { nargs = "?", complete = function() return py_backend_order end, desc = "Select python REPL backend" })
+
     local iron = require "iron.core"
     iron.setup {
       config = {
@@ -255,7 +336,7 @@ return {
             end,
           },
           python = {
-            command = py_command,
+            command = py_repl_command, -- default: py_command ("auto"); switch with <prefix>P
             -- command = function()
             --   if vim.fn.has('win64') == 1 then
             --     return { "ipython", "--pylab=qt5" }

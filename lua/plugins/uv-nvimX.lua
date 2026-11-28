@@ -55,19 +55,20 @@ local function delete_project()
   )
   if #existing == 0 then return vim.notify("No uv project files in " .. start_dir, vim.log.levels.WARN) end
 
-  local msg = "Delete uv project in " .. start_dir .. "?\n  " .. table.concat(existing, "\n  ")
-  if vim.fn.confirm(msg, "&Yes\n&No", 2) ~= 1 then return end
-
-  for _, f in ipairs(existing) do
-    vim.fn.delete(start_dir .. "/" .. f, "rf")
-  end
-  -- drop the venv activation if it pointed at the deleted .venv
-  local venv = start_dir .. "/.venv"
-  if vim.env.VIRTUAL_ENV == venv then
-    vim.env.PATH = vim.env.PATH:gsub(vim.pesc(venv .. "/bin") .. ":?", "")
-    vim.env.VIRTUAL_ENV = nil
-  end
-  vim.notify("Deleted: " .. table.concat(existing, ", "), vim.log.levels.INFO)
+  local prompt = "Delete uv project in " .. start_dir .. " (" .. table.concat(existing, ", ") .. ")?"
+  vim.ui.select({ "No", "Yes" }, { prompt = prompt }, function(choice)
+    if choice ~= "Yes" then return end
+    for _, f in ipairs(existing) do
+      vim.fn.delete(start_dir .. "/" .. f, "rf")
+    end
+    -- drop the venv activation if it pointed at the deleted .venv
+    local venv = start_dir .. "/.venv"
+    if vim.env.VIRTUAL_ENV == venv then
+      vim.env.PATH = vim.env.PATH:gsub(vim.pesc(venv .. "/bin") .. ":?", "")
+      vim.env.VIRTUAL_ENV = nil
+    end
+    vim.notify("Deleted: " .. table.concat(existing, ", "), vim.log.levels.INFO)
+  end)
 end
 
 return {
