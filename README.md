@@ -24,5 +24,15 @@ git clone https://github.com/<git_user>/<your_local_nvim_repo.git>  ~/.config/nv
 
 ## Notes on this repo
 
-The suffix `X` describes plugin-configs files which are _extensions_ of plugin-configs by Micah. The suffix `L` describes that it is a _legacy_ plugin file by Micah but still used by myself.
+My own plugin specs and the _extensions_ of Micah's plugin specs live in `lua/plugins/kraxli/` (formerly the files with the suffix `X`); Micah's files are not modified.
 I separate own files and configurations as good as possible, to ease updating and merging.
+
+Layout:
+
+- `lua/plugins/*.lua`: Micah's plugin specs, unchanged (easy merging from upstream).
+- `lua/plugins/kraxli/*.lua`: my plugin specs and overrides, imported after Micah's (`lua/lazy_setup.lua`), so their opts merge on top.
+  - `astrocore.lua`: options, globals, filetypes; `mappings.lua`: plugin-free keymaps; `autocmds.lua`: plugin-free autocmds.
+  - Keymaps / autocmds that call a plugin live in that plugin's file.
+- `lua/kraxli/`: my helper modules (`utils`, `commands`, `confirm_popup`, `iron`, `term`, `notes`, `links`, `whichkey`, `os`, `text`).
+- `lua/user/settings.lua`: personal globals (`dirPkd`, …), loaded first from `init.lua`.
+- OS checks only via `require("kraxli.os")` (`is_win` / `is_unix` / `is_mac`): a bare `vim.fn.has(...)` returns 0/1 and 0 is truthy in Lua.

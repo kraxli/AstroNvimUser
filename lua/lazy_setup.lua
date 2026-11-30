@@ -14,6 +14,7 @@ require("lazy").setup({
   -- { import = "community" },
   { import = "base" },
   { import = "plugins" },
+  { import = "plugins.kraxli" }, -- kraxli: own specs / overrides (lua/plugins/kraxli/), merged after Micah's
   -- { import = "commands" },
 } --[[@as LazySpec]], {
   dev = {
