@@ -1,6 +1,7 @@
+-- JSON5 parser, used by AstroNvim's nvim-dap config for .vscode/launch.json (falls back to vim.json)
+---@type LazySpec
 return {
   "Joakker/lua-json5",
-  enabled = vim.fn.has "unix" == 1,
-  lazy = true,
-  build = vim.fn.has "win32" == 1 and "powershell ./install.ps1" or "./install.sh",
+  enabled = require("kraxli.os").is_unix,
+  build = "./install.sh",
 }

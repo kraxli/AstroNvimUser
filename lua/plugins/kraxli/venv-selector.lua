@@ -1,18 +1,16 @@
----@type LazySpec
-
+-- venv-selector (venv-selector.lua): <leader>vv activates a virtual environment
 local prefix = "<leader>v"
 
+---@type LazySpec
 return {
   "linux-cultist/venv-selector.nvim",
-  -- branch = "regexp",
-
   specs = {
     {
       "AstroNvim/astrocore",
       opts = {
         mappings = {
           n = {
-            [prefix] = { desc = "Environment" }, -- group only: no mapping on <leader>v itself
+            [prefix] = { desc = "Environment" },
             [prefix .. "v"] = { "<Cmd>VenvSelect<CR>", desc = "Activate virtual environment" },
           },
         },
