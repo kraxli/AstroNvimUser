@@ -96,9 +96,9 @@ return {
   },
   {
     "dkarter/bullets.vim",
-    ft = { "markdown", "plaintex", "text", "tex" },
+    ft = { "markdown", "quarto", "gitcommit", "plaintex", "text", "tex" },
     init = function()
-      vim.g.bullets_enabled_file_types = { "markdown", "plaintex", "text", "tex" }
+      vim.g.bullets_enabled_file_types = { "markdown", "quarto", "gitcommit", "plaintex", "text", "tex" }
       vim.g.bullets_delete_last_bullet_if_empty = 1
       vim.g.bullets_auto_indent_after_colon = 1
       vim.g.bullets_max_alpha_characters = 2
@@ -112,7 +112,7 @@ return {
       vim.g.bullets_custom_mappings = {
         { "imap", "<cr>", "<Plug>(bullets-newline)" },
         { "inoremap", "<C-cr>", "<cr>" },
-        { "nmap", "<leader>x", "<Plug>(bullets-toggle-checkbox)" },
+        { "nnoremap", "<leader>x", "<Cmd>lua require('kraxli.utils').toggle_checkbox()<CR>" },
         { "noremap", "O", "k<Plug>(bullets-newline)" },
         { "nmap", "o", "<Plug>(bullets-newline)" },
         { "vmap", "gN", "<Plug>(bullets-renumber)" },
@@ -131,8 +131,11 @@ return {
     end,
     -- stylua: ignore
     keys = {
-      { "<leader>zt", function() utils().handle_checkbox_bullets() end, desc = "Toggle checkbox" },
-      { "<leader>zt", ":<C-u>lua require('kraxli.utils').handle_checkbox_range()<CR>", mode = "v", silent = true, desc = "Toggle checkbox" },
+      -- one checkbox toggle (kraxli/utils.lua): - x -> - [ ] x -> - [x] x -> - x; also <leader>x in list files
+      { "<leader>zt", function() utils().toggle_checkbox() end, desc = "Toggle checkbox" },
+      { "<leader>zt", function() utils().toggle_checkbox_visual() end, mode = "x", desc = "Toggle checkboxes" },
+      { "<C-Space>", function() utils().toggle_checkbox() end, desc = "Toggle checkbox" },
+      { "<C-Space>", function() utils().toggle_checkbox_visual() end, mode = "x", desc = "Toggle checkboxes" },
     },
   },
   {

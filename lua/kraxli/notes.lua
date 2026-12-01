@@ -1,5 +1,5 @@
 --- Note helpers for the telekasten-style workflow on top of obsidian.nvim / snacks.
---- (telekasten functions obsidian.nvim has no equivalent for: weekly notes, toggle_todo,
+--- (telekasten functions obsidian.nvim has no equivalent for: weekly notes,
 --- yank_notelink, find_friends, image links/browsing, calendar integration, panel.)
 local M = {}
 
@@ -104,34 +104,6 @@ function M.goto_thisweek()
     vim.fn.writefile({}, path)
   end
   vim.cmd.edit(vim.fn.fnameescape(path))
-end
-
---- telekasten toggle_todo: "- x" -> "- [ ] x" -> "- [x] x" -> "- x"; other text -> "- [ ] text".
----@param opts { v?: boolean, i?: boolean }|?
-function M.toggle_todo(opts)
-  opts = opts or {}
-  local startline = vim.api.nvim_buf_get_mark(0, "<")[1]
-  local endline = vim.api.nvim_buf_get_mark(0, ">")[1]
-  local cursor = vim.api.nvim_win_get_cursor(0)[1]
-  if startline <= 0 or endline <= 0 or opts.v ~= true then
-    startline, endline = cursor, cursor
-  end
-  for lnum = startline, endline do
-    local line = vim.api.nvim_buf_get_lines(0, lnum - 1, lnum, false)[1]
-    local stripped = vim.trim(line)
-    local rep
-    if vim.startswith(stripped, "- ") and not vim.startswith(stripped, "- [") then
-      rep = line:gsub("%- ", "- [ ] ", 1)
-    elseif vim.startswith(stripped, "- [ ]") then
-      rep = line:gsub("%- %[ %]", "- [x]", 1)
-    elseif vim.startswith(stripped, "- [x]") then
-      rep = line:gsub("%- %[x%]", "-", 1)
-    else
-      rep = line:gsub("(%S)", "- [ ] %1", 1)
-    end
-    vim.api.nvim_buf_set_lines(0, lnum - 1, lnum, false, { rep })
-  end
-  if opts.i then vim.api.nvim_feedkeys("A", "m", false) end
 end
 
 --- [[link]] of the current note (telekasten yank_notelink; subdirs_in_links = true)

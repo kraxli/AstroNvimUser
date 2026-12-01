@@ -282,12 +282,8 @@ function M.cacheClean()
   rm(vim.fn.stdpath "cache" --[[@as string]])
   if kos.is_win then rm(vim.fn.expand "$LOCALAPPDATA/nvim-data/cache") end
   if
-    confirm(
-      "Also delete the data dir (" .. vim.fn.stdpath "data" .. ": plugins, mason)?",
-      "&Yes\n&No",
-      2,
-      "Warning"
-    ) == 1
+    confirm("Also delete the data dir (" .. vim.fn.stdpath "data" .. ": plugins, mason)?", "&Yes\n&No", 2, "Warning")
+    == 1
   then
     rm(vim.fn.stdpath "data" --[[@as string]])
   end
@@ -391,55 +387,78 @@ end
 
 -- Checkboxes {{{
 
----@param line_num integer|string
-function M.handle_checkbox_line(line_num)
-  local line = vim.fn.getline(line_num)
-  local list_items = { "-", "*", "+" }
-  local empty_checkbox = "%[ %]"
-  local checked_checkbox = "%[x%]"
+--- list item prefix of `line` ("  - ", "* ", "1. ", "2) ", …), or the bare bullet of an item without text
+---@param line string
+---@return string? prefix, boolean? bare
+local function list_prefix(line)
+  local prefix = line:match "^%s*[-*+]%s+" or line:match "^%s*%d+[.)]%s+"
+  if prefix then return prefix end
+  if line:match "^%s*[-*+]$" or line:match "^%s*%d+[.)]$" then return line, true end
+end
 
-  for _, list_pattern in ipairs(list_items) do
-    local escaped_bullet = list_pattern:gsub("[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%1")
-    if line:match("^%s*" .. escaped_bullet .. "%s*" .. checked_checkbox) then
-      -- bullet + [x] -> plain bullet
-      vim.fn.setline(line_num, (line:gsub(checked_checkbox .. "%s*", "", 1)))
-      return
-    elseif line:match("^%s*" .. escaped_bullet .. "%s*" .. empty_checkbox) then
-      -- bullet + [ ] -> [x]
-      vim.fn.setline(line_num, (line:gsub(empty_checkbox .. "%s*", "[x] ", 1)))
-      return
-    elseif line:match("^%s*" .. escaped_bullet .. "%s+") or line:match("^%s*" .. escaped_bullet .. "$") then
-      -- plain bullet -> bullet + [ ]
-      local checkbox_addition = " [ ]"
-      vim.fn.setline(line_num, (line:gsub(escaped_bullet, list_pattern .. checkbox_addition, 1)))
-      local cursor_pos = vim.api.nvim_win_get_cursor(0)
-      vim.api.nvim_win_set_cursor(0, { cursor_pos[1], cursor_pos[2] + checkbox_addition:len() })
-      return
+--- toggle the checkbox of list item `lnum` (default: cursor line); bullets - * + and numbered lists:
+--- `- x` -> `- [ ] x` -> `- [x] x` -> `- x`; other states (`[.]`, `[/]`, `[>]`, …) -> `[x]`.
+--- Lines that are no list item are left alone. The cursor keeps its place in the text.
+---@param lnum? integer
+function M.toggle_checkbox(lnum)
+  lnum = lnum or vim.fn.line "."
+  local line = vim.fn.getline(lnum)
+  local prefix, bare = list_prefix(line)
+  if not prefix then return end
+  local new
+  if bare then
+    new = prefix .. " [ ] "
+    prefix = new:sub(1, #prefix + 1)
+  else
+    local rest = line:sub(#prefix + 1)
+    local state, text = rest:match "^%[(.)%]%s?(.*)$"
+    if not state then
+      new = prefix .. "[ ] " .. rest
+    elseif state == "x" or state == "X" then
+      new = prefix .. text
+    else
+      new = prefix .. "[x] " .. text
     end
   end
-end
-
-function M.handle_checkbox_bullets() M.handle_checkbox_line "." end
-
-function M.handle_checkbox_range()
-  local start_line = vim.fn.getpos("'<")[2]
-  local end_line = vim.fn.getpos("'>")[2]
-  for lnum = start_line, end_line do
-    M.handle_checkbox_line(lnum)
+  local row, col = unpack(vim.api.nvim_win_get_cursor(0)) -- before setline, which may clamp it
+  vim.fn.setline(lnum, new)
+  if lnum == row then
+    if col >= #prefix then col = math.max(#prefix, col + #new - #line) end
+    vim.api.nvim_win_set_cursor(0, { row, math.min(col, math.max(#new - 1, 0)) })
   end
 end
 
--- nerd font icons
+--- toggle the checkboxes of the lines `line1`..`line2`
+---@param line1 integer
+---@param line2 integer
+function M.toggle_checkbox_range(line1, line2)
+  for lnum = math.min(line1, line2), math.max(line1, line2) do
+    M.toggle_checkbox(lnum)
+  end
+end
+
+--- visual mode: toggle the checkboxes of the selected lines and leave visual mode
+function M.toggle_checkbox_visual()
+  local line1, line2 = vim.fn.line "v", vim.fn.line "."
+  vim.api.nvim_feedkeys(vim.keycode "<Esc>", "nx", false)
+  M.toggle_checkbox_range(line1, line2)
+end
+
+--- checkbox states: picker (select_checkbox) and render-markdown icons (kraxli/render-markdown.lua);
+--- `hl` = render-markdown highlight of the custom states ([ ] and [x] are built in)
 local checkboxes = {
-  { char = " ", icon = "", label = "to-do" },
-  { char = "/", icon = "", label = "incomplete" },
-  { char = "x", icon = "", label = "done" },
-  { char = ">", icon = "󰒊", label = "forwarded" },
-  { char = "<", icon = "󰃭", label = "scheduling" },
-  { char = "l", icon = "", label = "location" },
-  { char = "b", icon = "", label = "bookmark" },
-  { char = "u", icon = "󰔵", label = "up" },
-  { char = "d", icon = "󰔳", label = "down" },
+  { char = " ", icon = "", label = "to-do" },
+  { char = ".", icon = "󰪟", label = "partly done (bullets.vim)", hl = "RenderMarkdownWarn" },
+  { char = "o", icon = "󰪡", label = "half done (bullets.vim)", hl = "RenderMarkdownWarn" },
+  { char = "O", icon = "󰪣", label = "mostly done (bullets.vim)", hl = "RenderMarkdownWarn" },
+  { char = "/", icon = "", label = "incomplete", hl = "RenderMarkdownWarn" },
+  { char = "x", icon = "", label = "done" },
+  { char = ">", icon = "󰒊", label = "forwarded", hl = "RenderMarkdownInfo" },
+  { char = "<", icon = "󰃭", label = "scheduling", hl = "RenderMarkdownInfo" },
+  { char = "l", icon = "", label = "location", hl = "RenderMarkdownHint" },
+  { char = "b", icon = "", label = "bookmark", hl = "RenderMarkdownHint" },
+  { char = "u", icon = "󰔵", label = "up", hl = "RenderMarkdownSuccess" },
+  { char = "d", icon = "󰔳", label = "down", hl = "RenderMarkdownError" },
 }
 M._checkboxes = checkboxes
 

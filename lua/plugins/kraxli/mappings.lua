@@ -20,6 +20,7 @@ return {
 
           -- command-line window / macros
           ["c:"] = { "q:", desc = "Command-line window" },
+          ["<Leader>:"] = { "q:", desc = "Command history (command-line window)" },
           ["Q"] = { "q", desc = "Record macro" },
           ["gQ"] = { "@q", desc = "Play macro q" },
 
