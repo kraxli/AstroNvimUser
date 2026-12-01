@@ -43,15 +43,14 @@ return {
       ---@type AstroCoreOpts
       opts = {
         autocmds = {
-          -- the CLI gets <Esc> itself (the global terminal <Esc> would leave terminal mode)
+          -- the CLI gets <Esc> itself (the global terminal <Esc> would leave terminal mode);
+          -- <Esc><Esc> enters normal mode
           sidekick_esc = {
             {
               event = "FileType",
               pattern = "sidekick_terminal",
               desc = "Pass <Esc> through to the sidekick CLI",
-              callback = function(args)
-                vim.keymap.set("t", "<Esc>", "<Esc>", { buffer = args.buf, nowait = true, desc = "Send <Esc> to CLI" })
-              end,
+              callback = function(args) require("kraxli.term").esc_passthrough(args.buf) end,
             },
           },
         },

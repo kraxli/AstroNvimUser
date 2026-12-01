@@ -32,19 +32,15 @@ return {
           command = "startinsert",
         },
       },
-      -- lazygit handles <Esc> itself (the global terminal <Esc> would leave terminal mode)
+      -- lazygit handles <Esc> itself (the global terminal <Esc> would leave terminal mode);
+      -- <Esc><Esc> enters normal mode
       auto_lazygit_esc = {
         {
           event = "TermOpen",
           desc = "Pass <Esc> through to lazygit",
           callback = function(args)
             if vim.api.nvim_buf_get_name(args.buf):find("lazygit", 1, true) then
-              vim.keymap.set(
-                "t",
-                "<Esc>",
-                "<Esc>",
-                { buffer = args.buf, nowait = true, desc = "Send <Esc> to lazygit" }
-              )
+              require("kraxli.term").esc_passthrough(args.buf)
             end
           end,
         },

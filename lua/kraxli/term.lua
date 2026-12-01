@@ -71,4 +71,32 @@ function M.pick()
   end)
 end
 
+--- For TUIs that use <Esc> themselves (lazygit, AI CLIs): a single <Esc> goes to the program,
+--- <Esc><Esc> (within `ms`) enters normal mode. A single <Esc> is sent after `ms`, so a double tap
+--- never reaches the program (e.g. a lone <Esc> interrupts Claude Code). Own timer instead of a
+--- `<Esc><Esc>` mapping, which would delay every single <Esc> by 'timeoutlen' (500 ms).
+---@param buf integer terminal buffer
+---@param ms? integer double-tap window (default 250)
+function M.esc_passthrough(buf, ms)
+  ms = ms or 250
+  local timer
+  vim.keymap.set("t", "<Esc>", function()
+    if timer then -- second <Esc>: normal mode
+      timer:stop()
+      timer:close()
+      timer = nil
+      vim.cmd.stopinsert()
+      return
+    end
+    timer = vim.uv.new_timer()
+    timer:start(ms, 0, vim.schedule_wrap(function()
+      if not timer then return end
+      timer:close()
+      timer = nil
+      local chan = vim.api.nvim_buf_is_valid(buf) and vim.bo[buf].channel or 0
+      if chan > 0 then vim.api.nvim_chan_send(chan, "\27") end
+    end))
+  end, { buffer = buf, nowait = true, desc = "<Esc> to program, <Esc><Esc> normal mode" })
+end
+
 return M

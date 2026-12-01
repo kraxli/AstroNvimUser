@@ -100,8 +100,8 @@ return {
           ["<C-c>"] = { function() utils().copy(vim.fn.getcmdline()) end, desc = "Copy command line" },
         },
         t = {
-          -- <Esc> enters normal mode; sidekick and lazygit get <Esc> passed through (autocmds in
-          -- kraxli/sidekick.lua / kraxli/autocmds.lua)
+          -- <Esc> enters normal mode; sidekick and lazygit get <Esc> passed through and use
+          -- <Esc><Esc> instead (kraxli.term.esc_passthrough, autocmds in kraxli/sidekick.lua / kraxli/autocmds.lua)
           ["<Esc>"] = { "<C-\\><C-n>", desc = "Terminal normal mode" },
           ["jj"] = { "<C-\\><C-n>", desc = "Terminal normal mode" },
           ["<C-n>"] = { "<C-\\><C-n>", desc = "Terminal normal mode" },
