@@ -26,10 +26,5 @@ return {
         },
       },
     },
-    {
-      "L3MON4D3/LuaSnip",
-      optional = true,
-      specs = { "danymat/neogen", opts = { snippet_engine = "luasnip" } },
-    },
   },
 }

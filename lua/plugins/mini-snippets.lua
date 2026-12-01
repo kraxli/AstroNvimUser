@@ -58,7 +58,7 @@ return {
     },
     {
       "saghen/blink.cmp",
-      dependencies = "echasnovski/mini.snippets",
+      dependencies = "nvim-mini/mini.snippets",
       optional = true,
       opts = { snippets = { preset = "mini_snippets" } },
     },
@@ -67,6 +67,6 @@ return {
       optional = true,
       opts = { snippet_engine = "mini" },
     },
-    { "L3MON4D3/LuaSnip", enabled = false },
+    { "L3MON4D3/LuaSnip", enabled = false }, -- AstroNvim core ships LuaSnip; mini.snippets replaces it
   },
 }
