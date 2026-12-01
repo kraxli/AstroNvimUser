@@ -121,12 +121,13 @@ return {
           end,
         },
       },
-      -- command-line window (c:): <C-c> copies, <C-v> pastes (<C-q> still does visual block)
+      -- command-line window (c:): q closes, <C-c> copies, <C-v> pastes (<C-q> still does visual block)
       auto_cmdwin_copy = {
         {
           event = "CmdwinEnter",
-          desc = "<C-c> copies / <C-v> pastes in the command-line window",
+          desc = "q closes / <C-c> copies / <C-v> pastes in the command-line window",
           callback = function(args)
+            bmap(args.buf, "n", "q", "<Cmd>quit<CR>", "Close command-line window")
             bmap(args.buf, "n", "<C-c>", function() utils().copy(vim.api.nvim_get_current_line()) end, "Copy command")
             bmap(args.buf, "x", "<C-c>", "y", "Copy selection")
             bmap(args.buf, "n", "<C-v>", "p", "Paste")
