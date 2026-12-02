@@ -146,6 +146,11 @@ return {
           -- better increment/decrement
           ["+"] = { "g<C-a>", desc = "Increment number" },
           ["-"] = { "g<C-x>", desc = "Descrement number" },
+          -- blockwise selection with <C-arrows>: switch to visual block (if not already) and extend
+          ["<C-Down>"] = { function() return (vim.fn.mode() == "\22" and "" or "<C-v>") .. "j" end, expr = true, desc = "Block select down" },
+          ["<C-Up>"] = { function() return (vim.fn.mode() == "\22" and "" or "<C-v>") .. "k" end, expr = true, desc = "Block select up" },
+          ["<C-Left>"] = { function() return (vim.fn.mode() == "\22" and "" or "<C-v>") .. "h" end, expr = true, desc = "Block select left" },
+          ["<C-Right>"] = { function() return (vim.fn.mode() == "\22" and "" or "<C-v>") .. "l" end, expr = true, desc = "Block select right" },
         },
         ia = {
           mktmpl = { function() return "<++>" end, desc = "Insert <++>", expr = true },

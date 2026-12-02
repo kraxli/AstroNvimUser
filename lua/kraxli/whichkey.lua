@@ -3,6 +3,10 @@
 ---   <CR>, <Right>/<C-l>        run the highlighted entry (same as pressing its key: a mapping runs,
 ---                              a group opens)
 ---   <Left>/<C-h>               go back one level (like <BS>)
+---   <C-Down>/<C-Up>/<C-Right>/<C-Left>  same as the arrows. In visual mode the plain arrows move the
+---                              text cursor (the popup opens right after `v`) and, at the top level,
+---                              the <C-arrows> extend a blockwise selection (real x-mode mappings in
+---                              plugins/astrocore.lua win); use <C-j>/<C-k>/<C-l>/<C-h> there
 --- Keys that are real mappings at the current level are not intercepted (exception: with an active
 --- selection, the run keys run the selection). If the popup is laid out
 --- in several columns (or not drawn yet), <Down>/<Up> fall back to scrolling.
@@ -24,7 +28,14 @@ M.aliases = {
   ["<C-L>"] = "run",
   ["<Left>"] = "back",
   ["<C-H>"] = "back",
+  ["<C-Down>"] = "next",
+  ["<C-Up>"] = "prev",
+  ["<C-Right>"] = "run",
+  ["<C-Left>"] = "back",
 }
+
+--- plain arrows: not intercepted in visual / select mode
+M.arrows = { ["<Down>"] = true, ["<Up>"] = true, ["<Right>"] = true, ["<Left>"] = true }
 
 --- Next selection index (1-based, wrapping; 0 = nothing selected yet).
 ---@param sel integer
@@ -105,6 +116,8 @@ function M.handle(key, state, keys)
   end
   local action = key and M.aliases[key]
   if not action then return nil, key end
+  local mode = state.mode and state.mode.mode
+  if M.arrows[key] and (mode == "x" or mode == "s") then return nil, key end -- visual: move the cursor
   local drawn = M.items and #M.items > 0
   -- an active selection wins for the run keys (e.g. <leader><CR> is also a real mapping)
   if action == "run" and M.sel > 0 and drawn and M.items[M.sel] then return nil, M.items[M.sel].raw_key end
