@@ -144,6 +144,13 @@ return {
   {
     "dhruvasagar/vim-table-mode",
     enabled = true,
+    -- AstroNvim lazy-loads by default (lazy = true): without a trigger table-mode never loaded.
+    -- Its <localleader>t… keys (`,tm` toggle, `,tt` tableize, …) exist once it is loaded.
+    ft = { "markdown", "quarto", "text", "rst", "org", "asciidoc" },
+    cmd = {
+      "TableModeToggle", "TableModeEnable", "TableModeDisable", "Tableize", "TableSort",
+      "TableAddFormula", "TableModeRealign", "TableEvalFormulaLine",
+    },
     init = function()
       -- default prefix <leader>t clashes with the terminal keys (<leader>tf / <leader>td …)
       vim.g.table_mode_map_prefix = "<localleader>t"
