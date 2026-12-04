@@ -72,7 +72,7 @@ return {
       { prefix .. "m", function() N().browse_media() end, desc = "Browse media" },
       { prefix .. "p", function() N().preview_img() end, desc = "Preview img" },
       { prefix .. "r", ob "rename", desc = "Rename this note" },
-      { prefix .. "T", ob "today", desc = "Goto today" },
+      { prefix .. "D", ob "today", desc = "Goto today" },
       { prefix .. "W", function() N().goto_thisweek() end, desc = "Goto this week" },
       { prefix .. "y", function() N().yank_notelink() end, desc = "Yank note link" },
       { prefix .. "z", panel, desc = "Panel" },

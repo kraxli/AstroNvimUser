@@ -396,30 +396,8 @@ local function list_prefix(line)
   if line:match "^%s*[-*+]$" or line:match "^%s*%d+[.)]$" then return line, true end
 end
 
---- toggle the checkbox of list item `lnum` (default: cursor line); bullets - * + and numbered lists:
---- `- x` -> `- [ ] x` -> `- [x] x` -> `- x`; other states (`[.]`, `[/]`, `[>]`, …) -> `[x]`.
---- Lines that are no list item are left alone. The cursor keeps its place in the text.
----@param lnum? integer
-function M.toggle_checkbox(lnum)
-  lnum = lnum or vim.fn.line "."
-  local line = vim.fn.getline(lnum)
-  local prefix, bare = list_prefix(line)
-  if not prefix then return end
-  local new
-  if bare then
-    new = prefix .. " [ ] "
-    prefix = new:sub(1, #prefix + 1)
-  else
-    local rest = line:sub(#prefix + 1)
-    local state, text = rest:match "^%[(.)%]%s?(.*)$"
-    if not state then
-      new = prefix .. "[ ] " .. rest
-    elseif state == "x" or state == "X" then
-      new = prefix .. text
-    else
-      new = prefix .. "[x] " .. text
-    end
-  end
+--- write `new` over line `lnum` (was `line`), keeping the cursor in place in the text after `prefix`
+local function set_item(lnum, line, new, prefix)
   local row, col = unpack(vim.api.nvim_win_get_cursor(0)) -- before setline, which may clamp it
   vim.fn.setline(lnum, new)
   if lnum == row then
@@ -428,20 +406,94 @@ function M.toggle_checkbox(lnum)
   end
 end
 
---- toggle the checkboxes of the lines `line1`..`line2`
----@param line1 integer
----@param line2 integer
-function M.toggle_checkbox_range(line1, line2)
-  for lnum = math.min(line1, line2), math.max(line1, line2) do
-    M.toggle_checkbox(lnum)
+--- toggle the checkbox of list item `lnum` (default: cursor line) `count` times (default 1); bullets
+--- - * + and numbered lists: `- x` -> `- [ ] x` -> `- [x] x` -> `- x`; other states (`[.]`, `[/]`,
+--- `[>]`, …) -> `[x]`. Lines that are no list item are left alone. The cursor keeps its place in the text.
+---@param lnum? integer
+---@param count? integer
+function M.toggle_checkbox(lnum, count)
+  lnum = lnum or vim.fn.line "."
+  for _ = 1, math.max(count or 1, 1) do
+    local line = vim.fn.getline(lnum)
+    local prefix, bare = list_prefix(line)
+    if not prefix then return end
+    local new
+    if bare then
+      new = prefix .. " [ ] "
+      prefix = new:sub(1, #prefix + 1)
+    else
+      local rest = line:sub(#prefix + 1)
+      local state, text = rest:match "^%[(.)%]%s?(.*)$"
+      if not state then
+        new = prefix .. "[ ] " .. rest
+      elseif state == "x" or state == "X" then
+        new = prefix .. text
+      else
+        new = prefix .. "[x] " .. text
+      end
+    end
+    set_item(lnum, line, new, prefix)
   end
 end
 
---- visual mode: toggle the checkboxes of the selected lines and leave visual mode
-function M.toggle_checkbox_visual()
+--- toggle the checkboxes of the lines `line1`..`line2`, each `count` times (default 1)
+---@param line1 integer
+---@param line2 integer
+---@param count? integer
+function M.toggle_checkbox_range(line1, line2, count)
+  for lnum = math.min(line1, line2), math.max(line1, line2) do
+    M.toggle_checkbox(lnum, count)
+  end
+end
+
+--- visual mode: toggle the checkboxes of the selected lines (`count` times) and leave visual mode
+---@param count? integer
+function M.toggle_checkbox_visual(count)
   local line1, line2 = vim.fn.line "v", vim.fn.line "."
   vim.api.nvim_feedkeys(vim.keycode "<Esc>", "nx", false)
-  M.toggle_checkbox_range(line1, line2)
+  M.toggle_checkbox_range(line1, line2, count)
+end
+
+--- mark list item `lnum` (default: cursor line) as done: `- x` / `- [ ] x` / `- [.] x` -> `- [x] x`
+---@param lnum? integer
+function M.mark_done(lnum)
+  lnum = lnum or vim.fn.line "."
+  local line = vim.fn.getline(lnum)
+  local prefix, bare = list_prefix(line)
+  if not prefix then return end
+  local new
+  if bare then
+    new = prefix .. " [x] "
+    prefix = new:sub(1, #prefix + 1)
+  else
+    local rest = line:sub(#prefix + 1)
+    local state, text = rest:match "^%[(.)%]%s?(.*)$"
+    new = prefix .. "[x] " .. (state and text or rest)
+  end
+  set_item(lnum, line, new, prefix)
+end
+
+--- mark the list items of the lines `line1`..`line2` as done
+---@param line1 integer
+---@param line2 integer
+function M.mark_done_range(line1, line2)
+  for lnum = math.min(line1, line2), math.max(line1, line2) do
+    M.mark_done(lnum)
+  end
+end
+
+--- normal mode: mark `count` items from the cursor line on as done (default 1)
+---@param count? integer
+function M.mark_done_count(count)
+  local l1 = vim.fn.line "."
+  M.mark_done_range(l1, math.min(l1 + math.max(count or 1, 1) - 1, vim.fn.line "$"))
+end
+
+--- visual mode: mark the selected items as done and leave visual mode
+function M.mark_done_visual()
+  local line1, line2 = vim.fn.line "v", vim.fn.line "."
+  vim.api.nvim_feedkeys(vim.keycode "<Esc>", "nx", false)
+  M.mark_done_range(line1, line2)
 end
 
 --- checkbox states: picker (select_checkbox) and render-markdown icons (kraxli/render-markdown.lua);

@@ -132,8 +132,11 @@ return {
     -- stylua: ignore
     keys = {
       -- one checkbox toggle (kraxli/utils.lua): - x -> - [ ] x -> - [x] x -> - x; also <leader>x in list files
-      { "<leader>zt", function() utils().toggle_checkbox() end, desc = "Toggle checkbox" },
-      { "<leader>zt", function() utils().toggle_checkbox_visual() end, mode = "x", desc = "Toggle checkboxes" },
+      { "<leader>zt", function() utils().toggle_checkbox(nil, vim.v.count1) end, desc = "Toggle checkbox ([count] states)" },
+      { "<leader>zt", function() utils().toggle_checkbox_visual(vim.v.count1) end, mode = "x", desc = "Toggle checkboxes ([count] states)" },
+      -- mark done: [count] items from the cursor line / the selected items -> - [x]
+      { "<leader>zT", function() utils().mark_done_count(vim.v.count1) end, desc = "Mark task(s) done" },
+      { "<leader>zT", function() utils().mark_done_visual() end, mode = "x", desc = "Mark tasks done" },
       { "<C-Space>", function() utils().toggle_checkbox() end, desc = "Toggle checkbox" },
       { "<C-Space>", function() utils().toggle_checkbox_visual() end, mode = "x", desc = "Toggle checkboxes" },
     },
