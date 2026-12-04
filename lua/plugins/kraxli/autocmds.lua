@@ -15,12 +15,12 @@ return {
       auto_spell = {
         {
           event = "FileType",
-          desc = "Wrap, spell (de, en) for text documents",
+          desc = "Wrap, spell (de_ch, en) for text documents",
           pattern = { "gitcommit", "markdown", "markdown.*", "text", "plaintex" },
           callback = function()
             vim.opt_local.wrap = true
             vim.opt_local.spell = true
-            vim.opt_local.spelllang = "de,en"
+            vim.opt_local.spelllang = "de_ch,en"
           end,
         },
       },
