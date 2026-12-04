@@ -6,9 +6,12 @@ return {
   event = "User AstroFile",
   main = "rainbow-delimiters.setup",
   opts = {
+    -- not in markdown notes: the markdown query is empty (only fenced code blocks would be coloured),
+    -- but attaching parses every injected block and compiles a query per injected language on open.
+    -- quarto (code-centric) keeps it.
     condition = function(bufnr)
       local buf_utils = require "astrocore.buffer"
-      return buf_utils.is_valid(bufnr) and not buf_utils.is_large(bufnr)
+      return buf_utils.is_valid(bufnr) and not buf_utils.is_large(bufnr) and vim.bo[bufnr].filetype ~= "markdown"
     end,
   },
   specs = {

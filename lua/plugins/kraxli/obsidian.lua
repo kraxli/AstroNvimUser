@@ -83,6 +83,14 @@ return {
       vim.api.nvim_create_user_command("Tk", "Obsidian", { desc = "Notes (obsidian.nvim; was :Telekasten)" })
       N().setup_calendar()
     end,
+    config = function(_, opts)
+      require("obsidian").setup(opts)
+      -- obsidian-ls runs `pcall(require, "blink.cmp")` on every note it attaches to, only to warn when
+      -- blink's markdown sources lack "lsp". That loaded blink + all its sources (~85 ms) when the first
+      -- note opened instead of on InsertEnter; our blink config uses the default sources (with "lsp"),
+      -- so the check can never warn.
+      require("obsidian.lsp.util").check_completion_availability = function() end
+    end,
     opts = function()
       local notes = N()
       return {
