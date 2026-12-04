@@ -42,7 +42,7 @@ return {
           splitkeep = "screen",
           swapfile = false,
           thesaurus = vim.fn.expand "~/.config/nvim/spell/mthesaur.txt",
-          timeoutlen = 200, -- wait for the rest of a mapping (jj/jk, ]], q…); AstroNvim default 500
+          timeoutlen = 300, -- wait for the rest of a mapping (jj/jk, ]], q…); AstroNvim default 500
           wrap = true, -- soft wrap lines
         },
       },

@@ -18,7 +18,7 @@ return {
   opts = {
     preset = layouts[vim.g.whichkey_layout or "side"] or "helix",
     plugins = { spelling = { enabled = false } }, -- z= uses the snacks spelling picker (kraxli/snacks.lua)
-    -- popup after 200 ms (= which-key default, same as the LazyVim config); plugin popups (marks, registers) instant
-    delay = function(ctx) return ctx.plugin and 0 or 200 end,
+    -- popup after 300 ms (which-key default 200; same as the LazyVim config); plugin popups (marks, registers) instant
+    delay = function(ctx) return ctx.plugin and 0 or 300 end,
   },
 }
