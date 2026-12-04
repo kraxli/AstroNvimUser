@@ -33,6 +33,12 @@ cmd(
   function() vim.api.nvim_feedkeys(vim.keycode "gvg<C-g><Esc>", "n", false) end,
   { range = true, desc = "Word count of the last visual selection" }
 )
+-- clean up text copied from Copilot: drop "┃" gutters (with leading spaces / " *┃"), ●/• bullets -> "-", non-breaking space -> `
+cmd("CopilotFormat", function(o)
+  for _, s in ipairs { { [[\m *\*\=┃]], "" }, { "●", "-" }, { "•", "-" }, { [[\%u00a0]], "`" } } do
+    vim.cmd(("keeppatterns silent %d,%ds/%s/%s/ge"):format(o.line1, o.line2, s[1], s[2]))
+  end
+end, { range = "%", desc = "Format text copied from Copilot" })
 
 -- paths ----------------------------------------------------------------------
 cmd("CopyPathAbs", function() utils().copy_absolute_path() end, { desc = "Copy absolute path" })
