@@ -406,19 +406,26 @@ local function set_item(lnum, line, new, prefix)
   end
 end
 
---- toggle the checkbox of list item `lnum` (default: cursor line) `count` times (default 1); bullets
---- - * + and numbered lists: `- x` -> `- [ ] x` -> `- [x] x` -> `- x`; other states (`[.]`, `[/]`,
---- `[>]`, …) -> `[x]`. Lines that are no list item are left alone. The cursor keeps its place in the text.
+--- cycle list item / checkbox of line `lnum` (default: cursor line) `count` times (default 1):
+--- `x` -> `- x` -> `- [ ] x` -> `- [x] x` -> `x` (bullets - * + and numbered lists; a plain line gets
+--- `- `, a done item loses bullet and checkbox; indentation is kept). Other states (`[.]`, `[/]`, `[>]`,
+--- …) -> `[x]`. Markdown headings are left alone, blank lines too when `skip_blank` (ranges). The cursor
+--- keeps its place in the text.
 ---@param lnum? integer
 ---@param count? integer
-function M.toggle_checkbox(lnum, count)
+---@param skip_blank? boolean
+function M.toggle_checkbox(lnum, count, skip_blank)
   lnum = lnum or vim.fn.line "."
   for _ = 1, math.max(count or 1, 1) do
     local line = vim.fn.getline(lnum)
     local prefix, bare = list_prefix(line)
-    if not prefix then return end
     local new
-    if bare then
+    if not prefix then
+      if line:match "^%s*#+%s" or line:match "^%s*#+$" then return end -- heading
+      if skip_blank and not line:match "%S" then return end
+      prefix = line:match "^%s*" -- plain line -> list item
+      new = prefix .. "- " .. line:sub(#prefix + 1)
+    elseif bare then
       new = prefix .. " [ ] "
       prefix = new:sub(1, #prefix + 1)
     else
@@ -427,7 +434,8 @@ function M.toggle_checkbox(lnum, count)
       if not state then
         new = prefix .. "[ ] " .. rest
       elseif state == "x" or state == "X" then
-        new = prefix .. text
+        local indent = prefix:match "^%s*" -- done -> plain line (no list)
+        new, prefix = indent .. text, indent
       else
         new = prefix .. "[x] " .. text
       end
@@ -442,7 +450,7 @@ end
 ---@param count? integer
 function M.toggle_checkbox_range(line1, line2, count)
   for lnum = math.min(line1, line2), math.max(line1, line2) do
-    M.toggle_checkbox(lnum, count)
+    M.toggle_checkbox(lnum, count, true)
   end
 end
 

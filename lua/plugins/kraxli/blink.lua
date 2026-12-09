@@ -37,13 +37,18 @@ return {
         ["<Left>"] = { "cancel", "fallback" },
         ["<Esc>"] = { "cancel", "fallback" },
         ["<CR>"] = { "fallback" }, -- run the command line as typed
-        -- accept the ghost text, else show the menu and insert the first item
         ["<Right>"] = {
           function(cmp)
+            -- inside the line: move the cursor (close the menu first); only at the end of the line
+            -- <Right> completes: accept the ghost text, else show the menu and insert the first item
+            if vim.fn.getcmdpos() <= #vim.fn.getcmdline() then
+              if cmp.is_menu_visible() then cmp.hide() end
+              return
+            end
             if cmp.is_ghost_text_visible() and not cmp.is_menu_visible() then return cmp.accept() end
+            return cmp.show_and_insert() or cmp.cancel()
           end,
-          "show_and_insert",
-          "cancel",
+          "fallback",
         },
       },
     },
