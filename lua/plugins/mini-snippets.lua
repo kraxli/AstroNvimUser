@@ -58,7 +58,7 @@ return {
     },
     {
       "saghen/blink.cmp",
-      dependencies = "echasnovski/mini.snippets",
+      dependencies = "nvim-mini/mini.snippets",
       optional = true,
       opts = { snippets = { preset = "mini_snippets" } },
     },
