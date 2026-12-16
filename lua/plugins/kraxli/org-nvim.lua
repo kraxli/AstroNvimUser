@@ -82,14 +82,23 @@ local function babel_keys()
   return out
 end
 
+--- What new headings (M-RET, <C-CR>, subheadings, …) and the capture task template `t` get (user decision)
+local new_entry = {
+  created = true, -- CREATED: [now]
+  scheduled = true, -- SCHEDULED: <today>
+  -- CREATED as a real property in a :PROPERTIES: … :END: drawer (found by agenda / property search /
+  -- column view); off: a plain `CREATED: [now]` line below the headline (+ planning line), text for org
+  properties = false,
+}
+
 local PLANNING = { SCHEDULED = true, DEADLINE = true, CLOSED = true }
 
---- :CREATED: [now] in a property drawer of the heading that org.nvim just inserted (User OrgInsertHeading).
+--- Fills a heading that org.nvim just inserted (User OrgInsertHeading) as set in `new_entry`.
 --- org.nvim inserts a heading at the end of a headline directly below it, i.e. between that headline and its
---- planning line / property drawer: move that metadata back above the new heading first (else the new
+--- planning line / CREATED line / property drawer: move that metadata back above the new heading first (else the new
 --- heading takes over the old one's drawer).
 ---@param d { bufnr?: integer, lnum?: integer }
-local function add_created(d)
+local function fill_new_heading(d)
   local buf, lnum = d.bufnr, d.lnum
   if not (buf and lnum and vim.api.nvim_buf_is_valid(buf)) then return end
   local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
@@ -98,6 +107,7 @@ local function add_created(d)
     while lines[e + 1] and PLANNING[lines[e + 1]:match "^%s*(%u+):" or ""] do
       e = e + 1
     end
+    if lines[e + 1] and lines[e + 1]:match "^%s*CREATED:%s" then e = e + 1 end
     if lines[e + 1] and lines[e + 1]:match "^%s*:PROPERTIES:%s*$" then
       local j = e + 2
       while lines[j] and not lines[j]:match "^%s*:END:%s*$" do
@@ -116,8 +126,26 @@ local function add_created(d)
       lnum = e
     end
   end
-  local stamp = require("org.date").now():clone({ active = false }):to_string()
-  require("org.edit").set_property(buf, lnum, "CREATED", stamp)
+  local date = require "org.date"
+  if new_entry.scheduled then -- planning line first: it must directly follow the headline
+    require("org.edit").set_planning(buf, lnum, "scheduled", date.today():clone({ active = true }))
+  end
+  if new_entry.created then
+    local stamp = date.now():clone({ active = false }):to_string()
+    if new_entry.properties then
+      require("org.edit").set_property(buf, lnum, "CREATED", stamp)
+    else -- below the headline and its planning line
+      local after = lnum
+      local l = vim.api.nvim_buf_get_lines(buf, after, after + 1, false)[1]
+      while l and PLANNING[l:match "^%s*(%u+):" or ""] do
+        after = after + 1
+        l = vim.api.nvim_buf_get_lines(buf, after, after + 1, false)[1]
+      end
+      local level = #((vim.api.nvim_buf_get_lines(buf, lnum - 1, lnum, false)[1] or ""):match "^%*+" or "")
+      local indent = require("org.edit").body_indent(level) -- org's own indent (adapt_indentation)
+      vim.api.nvim_buf_set_lines(buf, after, after, false, { indent .. "CREATED: " .. stamp })
+    end
+  end
 end
 
 return {
@@ -149,13 +177,13 @@ return {
       desc = "Continue Org lists or exit empty items",
       callback = function(args) org_list_keys(args.buf) end,
     })
-    -- user request: every new heading gets a :PROPERTIES: drawer with :CREATED: [inactive timestamp]
+    -- new headings: keep the previous headline's metadata, add CREATED / SCHEDULED per `new_entry`
     -- (org.nvim fires User OrgInsertHeading = Emacs org-insert-heading-hook: M-RET, <C-CR>, subheadings, …)
     vim.api.nvim_create_autocmd("User", {
       group = vim.api.nvim_create_augroup("kraxli_org_created", { clear = true }),
       pattern = "OrgInsertHeading",
-      desc = "Add :CREATED: to new org headings",
-      callback = function(args) add_created(args.data or {}) end,
+      desc = "Fill new org headings (CREATED / SCHEDULED per new_entry)",
+      callback = function(args) fill_new_heading(args.data or {}) end,
     })
     vim.api.nvim_create_autocmd("FileType", {
       group = vim.api.nvim_create_augroup("kraxli_org_columns", { clear = true }),
@@ -194,10 +222,22 @@ return {
       agenda_files = { kos.is_unix and (vim.g.dirPkd or ".") .. "/**/*" or (vim.g.dirPkd or ".") .. "/org/**" },
       default_notes_file = file_path_gtd_actions,
       startup_folded = "showeverything",
+      -- planning lines / drawers / body indented under the heading text (org-adapt-indentation = t; user request)
+      adapt_indentation = true,
       -- CLOSED: [timestamp] when an entry becomes DONE (user request; = nvim-orgmode org_log_done = "time").
       -- todo_keywords: org.nvim's default { "TODO | DONE" } is what was asked for, so not repeated here
       log_done = "time",
-      capture = { templates = { t = { description = "Task", template = "* TODO %?\nSCHEDULED: %t\n:PROPERTIES:\n:CREATED: %U\n:END:" } } },
+      capture = {
+        templates = {
+          t = {
+            description = "Task",
+            -- level-1 entry: metadata indented by 2 (adapt_indentation; capture keeps template lines as they are)
+            template = "* TODO %?"
+              .. (new_entry.scheduled and "\n  SCHEDULED: %t" or "")
+              .. (not new_entry.created and "" or new_entry.properties and "\n  :PROPERTIES:\n  :CREATED: %U\n  :END:" or "\n  CREATED: %U"),
+          },
+        },
+      },
       ui = { bullets = { "◉", "○", "✸", "✿" }, checkboxes = { " ", "", "✓" } },
       mappings = {
         prefix = prefix,
