@@ -33,7 +33,7 @@ return {
               desc = "Detach AI CLI",
             },
             [prefix .. "s"] = {
-              function() require("sidekick.cli").select { filter = { intalled = true } } end,
+              function() require("sidekick.cli").select { filter = { installed = true } } end,
               desc = "Select an AI CLI",
             },
             [prefix .. "t"] = {
@@ -97,7 +97,7 @@ return {
           i = {
             ["<C-CR>"] = {
               function()
-                if vim.lsp.inline_completion and vim.lsp.inline_completion.get() then return end
+                if vim.lsp.inline_completion.get() then return end
                 return "<C-CR>"
               end,
               expr = true,
