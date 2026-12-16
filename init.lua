@@ -22,6 +22,8 @@ require "lazy_setup"
 -- plugin-free user commands / cmdline abbreviations and the "Save changes?" popup
 require "kraxli.commands"
 pcall(function() require("kraxli.confirm_popup").setup() end)
+-- done list items (`- [x] …`) italic and faded in markdown / text / org (same as ~/.config/nvim)
+pcall(function() require("kraxli.done_items").setup() end)
 
 -- Windows: PowerShell as shell
 if require("kraxli.os").is_win then
