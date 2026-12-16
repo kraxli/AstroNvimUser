@@ -1,6 +1,6 @@
 -- bootstrap lazy.nvim, AstroNvim, and user plugins
 local lazypath = vim.env.LAZY or vim.fn.stdpath "data" .. "/lazy/lazy.nvim"
-if not (vim.env.LAZY or (vim.uv or vim.loop).fs_stat(lazypath)) then
+if not (vim.env.LAZY or vim.uv.fs_stat(lazypath)) then
   -- stylua: ignore
   vim.fn.system({ "git", "clone", "--filter=blob:none", "https://github.com/folke/lazy.nvim.git", "--branch=stable", lazypath })
 end
@@ -13,11 +13,10 @@ if not pcall(require, "lazy") then
   vim.cmd.quit()
 end
 
-local ui2_avail, ui2 = pcall(require, "vim._core.ui2")
-if ui2_avail then ui2.enable {
+require("vim._core.ui2").enable {
   msg = {
     targets = "msg",
   },
-} end
+}
 
 require "lazy_setup"

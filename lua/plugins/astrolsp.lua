@@ -10,7 +10,7 @@ return {
   opts = {
     autocmds = {
       no_insert_inlay_hints = {
-        cond = vim.lsp.inlay_hint and "textDocument/inlayHint" or false,
+        cond = "textDocument/inlayHint",
         {
           event = "InsertEnter",
           desc = "disable inlay hints on insert",
@@ -19,7 +19,7 @@ return {
             if vim.lsp.inlay_hint.is_enabled(filter) then
               vim.lsp.inlay_hint.enable(false, filter)
               vim.api.nvim_create_autocmd("InsertLeave", {
-                buffer = args.buf,
+                buf = args.buf,
                 once = true,
                 callback = function() vim.lsp.inlay_hint.enable(true, filter) end,
               })
@@ -43,7 +43,7 @@ return {
             )
           do
             local bin = vim.fs.joinpath(depot, "environments", "nvim-lspconfig", "bin", "julia")
-            local file = (vim.uv or vim.loop).fs_stat(bin)
+            local file = vim.uv.fs_stat(bin)
             if file and file.type == "file" then
               cmd[1] = bin
               vim.lsp.config("julials", { cmd = cmd })
