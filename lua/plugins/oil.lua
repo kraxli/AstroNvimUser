@@ -1,3 +1,8 @@
+-- <C-Tab> / <BS>: open oil, or close it when already in an oil buffer
+local function toggle_oil()
+  if vim.bo.filetype == "oil" then require("oil").close() else vim.cmd.Oil() end
+end
+
 ---@type LazySpec
 return {
   "stevearc/oil.nvim",
@@ -76,7 +81,7 @@ return {
           callback = function() require("oil").set_columns(#require("oil.config").columns == 1 and detailed or simple) end,
         },
         R = "actions.refresh",
-        ["<Tab>"] = "actions.close",
+        ["<C-Tab>"] = "actions.close",
       },
       lsp_file_methods = { autosave_changes = "unmodified" },
       view_options = {
@@ -154,13 +159,16 @@ return {
         },
         mappings = {
           n = {
+            ["<C-Tab>"] = { toggle_oil, desc = "Toggle Oil Filebrowser" },
+            ["<BS>"] = { toggle_oil, desc = "Toggle Oil Filebrowser" },
+            -- <Tab>: sidekick NES jump/apply, else the normal <Tab> (= <C-i>); no Oil
             ["<Tab>"] = {
               function()
                 local sidekick_avail, sidekick = pcall(require, "sidekick")
                 if sidekick_avail and sidekick.nes_jump_or_apply() then return end
-                vim.cmd.Oil()
+                vim.api.nvim_feedkeys(vim.keycode "<Tab>", "n", false)
               end,
-              desc = "Oil Filebrowser",
+              desc = "Next edit suggestion",
             },
           },
         },
