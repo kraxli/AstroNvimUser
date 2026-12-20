@@ -16,7 +16,7 @@ return {
     },
     cli = {
       watch = true,
-      mux = { enabled = true },
+      mux = { enabled = false, dump = 20000 },
       tools = {
         claude = { cmd = { "claude" } },
         gemini = { cmd = { "gemini" } },
