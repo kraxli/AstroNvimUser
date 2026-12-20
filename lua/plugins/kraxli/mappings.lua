@@ -35,7 +35,8 @@ return {
           -- jumps
           ["<M-Right>"] = { "<C-i>", desc = "Move to next position" },
           ["<M-Left>"] = { "<C-o>", desc = "Move to previous position" },
-          ["<M-BS>"] = { "<C-o>", desc = "Move to previous position" },
+          ["<BS>"] = { "<C-o>", desc = "Move to previous position" },
+          ["<S-BS>"] = { "<C-i>", desc = "Move to next position" },
 
           -- buffers
           ["<C-PageDown>"] = { function() buffer().nav(vim.v.count1) end, desc = "Next buffer" },
@@ -82,6 +83,8 @@ return {
           ["<F4>"] = { '<C-R>=strftime("%Y-%m-%d")<CR>', desc = "Time stamp" },
           ["<M-Right>"] = { "<C-i>", desc = "Move to next position" },
           ["<M-Left>"] = { "<C-o>", desc = "Move to previous position" },
+          -- like bash/zsh; unmapped, <M-BS> = <Esc><BS> = leave insert + jump back (<BS> = previous position)
+          ["<M-BS>"] = { "<C-w>", desc = "Delete previous word" },
         },
         v = {
           ["<C-c>"] = { "y", desc = "Yank" },

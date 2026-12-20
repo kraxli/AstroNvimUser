@@ -1,4 +1,4 @@
--- <C-Tab> / <BS>: open oil, or close it when already in an oil buffer
+-- <Leader>O / <C-Tab>: open oil, or close it when already in an oil buffer
 local function toggle_oil()
   if vim.bo.filetype == "oil" then require("oil").close() else vim.cmd.Oil() end
 end
@@ -159,17 +159,9 @@ return {
         },
         mappings = {
           n = {
+            ["<Leader>O"] = { toggle_oil, desc = "Toggle Oil Filebrowser" },
             ["<C-Tab>"] = { toggle_oil, desc = "Toggle Oil Filebrowser" },
-            ["<BS>"] = { toggle_oil, desc = "Toggle Oil Filebrowser" },
-            -- <Tab>: sidekick NES jump/apply, else the normal <Tab> (= <C-i>); no Oil
-            ["<Tab>"] = {
-              function()
-                local sidekick_avail, sidekick = pcall(require, "sidekick")
-                if sidekick_avail and sidekick.nes_jump_or_apply() then return end
-                vim.api.nvim_feedkeys(vim.keycode "<Tab>", "n", false)
-              end,
-              desc = "Next edit suggestion",
-            },
+            ["<M-BS>"] = { toggle_oil, desc = "Toggle Oil Filebrowser" },
           },
         },
       },
