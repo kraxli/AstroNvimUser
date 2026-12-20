@@ -5,6 +5,8 @@ return {
   ---@type sidekick.Config
   opts = {
     cli = {
+      -- lines copied from tmux for scrollback when mux is enabled; default 2000 (user request)
+      mux = { dump = 20000 },
       win = {
         keys = {
           -- <c-q> hides the CLI window in terminal mode too (like the global `t` <C-q> = :q)
