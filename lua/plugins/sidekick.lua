@@ -140,8 +140,8 @@ return {
       "AstroNvim/astrolsp",
       ---@type AstroLSPOpts
       opts = {
-        features = { inline_completion = false },  -- MH: true
-        handlers = { copilot = false },
+        features = { inline_completion = false },  -- MH: true (ghost text comes from copilot.lua)
+        servers = { "copilot" }, -- Copilot LSP for sidekick NES (kraxli/sidekick.lua: nes.enabled)
       },
     },
     {

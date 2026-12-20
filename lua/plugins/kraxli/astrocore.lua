@@ -12,6 +12,9 @@ return {
       },
       g = {
         autoformat = false, -- no format on save (toggle: <leader>uf buffer / <leader>uF global)
+        -- <Tab> applies sidekick NES suggestions (normal + insert, like LazyVim's default); off: <Tab> = snippet /
+        -- copilot / <Tab>, NES via <Leader>ae. Read on each <Tab>: `:let g:kraxli_tab_nes = v:true` switches at runtime.
+        kraxli_tab_nes = false,
         python_host_prog = require("kraxli.os").is_unix and "/usr/bin/python" or nil,
         python3_host_prog = require("kraxli.os").is_unix and "/usr/bin/python3"
           or "C:/ProgramData/Anaconda3-5.2.0/python.exe",

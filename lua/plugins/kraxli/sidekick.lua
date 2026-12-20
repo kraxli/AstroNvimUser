@@ -4,10 +4,11 @@ local prefix = "<Leader>a"
 ---@type LazySpec
 return {
   "folke/sidekick.nvim",
+  event = "User AstroFile", -- NES listens for edits from the start (otherwise sidekick loads only on its keys)
   ---@type sidekick.Config
   opts = {
     nes = {
-      enabled = false,
+      enabled = true, -- needs the Copilot LSP (astrolsp server in plugins/sidekick.lua)
       debounce = 200,
       diff = { inline = "words", show = "always" },
       signs = true,
@@ -75,6 +76,24 @@ return {
             [prefix .. "c"] = {
               function() require("sidekick.cli").toggle { name = "copilot", focus = true } end,
               desc = "Toggle Copilot CLI",
+            },
+            -- <Tab>: NES jump/apply only with vim.g.kraxli_tab_nes (kraxli/astrocore.lua), else the normal <Tab> (= <C-i>)
+            ["<Tab>"] = {
+              function()
+                if vim.g.kraxli_tab_nes and package.loaded["sidekick"] and require("sidekick").nes_jump_or_apply() then
+                  return
+                end
+                vim.api.nvim_feedkeys(vim.keycode "<Tab>", "n", false)
+              end,
+              desc = "Next edit suggestion (if g:kraxli_tab_nes)",
+            },
+            [prefix .. "e"] = {
+              function()
+                if not require("sidekick.nes").apply() then
+                  vim.notify("No NES suggestion", vim.log.levels.INFO, { title = "Sidekick" })
+                end
+              end,
+              desc = "Apply NES",
             },
           },
           i = {

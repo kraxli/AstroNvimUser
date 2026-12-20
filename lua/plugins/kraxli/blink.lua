@@ -60,8 +60,12 @@ return {
       opts = {
         options = {
           g = {
-            -- <Tab> in blink.lua: accept a visible copilot suggestion, else an LSP inline completion
+            -- <Tab> in blink.lua: sidekick NES (only with vim.g.kraxli_tab_nes, kraxli/astrocore.lua), else accept a
+            -- visible copilot suggestion, else an LSP inline completion
             ai_accept = function()
+              if vim.g.kraxli_tab_nes and package.loaded["sidekick"] and require("sidekick").nes_jump_or_apply() then
+                return true
+              end
               if require("copilot.suggestion").is_visible() then
                 require("kraxli.utils").create_undo()
                 require("copilot.suggestion").accept()
