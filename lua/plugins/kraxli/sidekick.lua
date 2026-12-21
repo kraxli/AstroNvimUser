@@ -18,7 +18,8 @@ return {
       watch = true,
       mux = { enabled = false, dump = 20000 },
       tools = {
-        claude = { cmd = { "claude" } },
+        -- vim.g.kraxli_ai_ignore as Claude Code permission deny rules (`--settings`)
+        claude = { cmd = require("kraxli.ai_guard").claude_cmd { "claude" } },
         gemini = { cmd = { "gemini" } },
         antigravity = {
           cmd = { "agy" },
@@ -38,6 +39,12 @@ return {
       },
     },
   },
+  config = function(_, opts)
+    require("sidekick").setup(opts)
+    require("kraxli.ai_guard").setup_sidekick() -- no context from files on vim.g.kraxli_ai_ignore
+  end,
+  -- the Copilot LSP (NES) skips files on the ignore list
+  init = function() require("kraxli.ai_guard").setup_lsp() end,
   specs = {
     {
       "AstroNvim/astrocore",

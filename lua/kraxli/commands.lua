@@ -58,8 +58,8 @@ local function cd(path_fn)
   return function() vim.fn.chdir(vim.fn.expand(path_fn())) end
 end
 
-if rawget(_G, "dirGdrive") and rawget(_G, "fileIds") then
-  cmd("Ids", edit(function() return dirGdrive .. fileIds end), { desc = "Id file" })
+if vim.g.fileIds then
+  cmd("Ids", edit(function() return vim.g.fileIds end), { desc = "Id file" })
 end
 if vim.g.dirOnedrive then
   cmd("HelpVim", edit(function() return vim.g.dirOnedrive .. "VimWiki/VimCommands_learning_Vi_Vim.wiki" end), {})
