@@ -11,12 +11,31 @@ local function org_list_keys(buf)
     local line = vim.api.nvim_get_current_line()
     return line:match "^%s*[-+]%s+(.*)$" or line:match "^%s+%*%s+(.*)$" or line:match "^%s*%d+[.)]%s+(.*)$"
   end
-  local function exit_empty_item(content)
-    if content and (vim.trim(content) == "" or content:match "^%[[ Xx%-]%]%s*$") then
-      vim.api.nvim_set_current_line ""
-      vim.api.nvim_win_set_cursor(0, { vim.fn.line ".", 0 })
+  local function is_item(line) return line:match "^%s*[-+]%s" or line:match "^%s+%*%s" or line:match "^%s*%d+[.)]%s" end
+  --- Empty item: with `outdent` (<CR>, like Word) an indented item moves one level back (to the indent of
+  --- the parent item, else one shiftwidth); an item at level 1 loses its bullet.
+  local function exit_empty_item(content, outdent)
+    if not (content and (vim.trim(content) == "" or content:match "^%[[ Xx%-]%]%s*$")) then return end
+    local lnum, line = vim.fn.line ".", vim.api.nvim_get_current_line()
+    local indent = vim.fn.indent(lnum)
+    if outdent and indent > 0 then
+      local target = math.max(indent - vim.fn.shiftwidth(), 0)
+      for l = lnum - 1, 1, -1 do
+        local above = vim.fn.getline(l)
+        if above:match "^%*+%s" then break end -- headline: the list ends here
+        if is_item(above) and vim.fn.indent(l) < indent then
+          target = vim.fn.indent(l)
+          break
+        end
+      end
+      local new = string.rep(" ", target) .. line:gsub("^%s*", "")
+      vim.api.nvim_set_current_line(new)
+      vim.api.nvim_win_set_cursor(0, { lnum, #new })
       return true
     end
+    vim.api.nvim_set_current_line ""
+    vim.api.nvim_win_set_cursor(0, { lnum, 0 })
+    return true
   end
   local function is_task_line()
     local line = vim.api.nvim_get_current_line()
@@ -42,7 +61,7 @@ local function org_list_keys(buf)
       vim.api.nvim_feedkeys(vim.keycode "<CR>", "n", false)
       return
     end
-    if exit_empty_item(list_content()) then return end
+    if exit_empty_item(list_content(), true) then return end
     org_return()
   end, { buffer = buf, silent = true, desc = "Continue Org list or exit empty item" })
   vim.keymap.set("n", "o", function()

@@ -66,7 +66,8 @@ local function set_buffer_keys(buf)
   map("n", "Vh", function() I().visidata "horizontal size=50" end, "View DF horizontal")
 
   local ok, wk = pcall(require, "which-key")
-  if ok then
+  if ok and not vim.b[buf].kraxli_wk_iron then -- once per buffer (FileType can fire several times)
+    vim.b[buf].kraxli_wk_iron = true
     wk.add {
       buffer = buf,
       mode = { "n", "v" },

@@ -114,7 +114,7 @@ return {
       },
     } --[[@as AstroCoreOpts]])
     -- org.nvim prefix: replace (not merge into) AstroNvim's explorer-focus map (moved to <Leader>E)
-    opts.mappings.n["<Leader>o"] = { desc = "Orgmode" }
+    opts.mappings.n["<Leader>o"] = { desc = "Org" }
     return opts
   end,
 }
