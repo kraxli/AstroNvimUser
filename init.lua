@@ -1,4 +1,4 @@
--- personal globals (dirGdrive, dirPkd, vim.g.dirPkd, …); optional, see lua/user/
+-- personal settings (vim.g.dirPkd, vim.g.fileIds, vim.g.kraxli_ai_ignore, …); optional, see lua/user/
 pcall(require, "user.settings")
 dir_vd_temp = "~/.vd_temp/" -- parquet cache for the visidata helpers (lua/kraxli/iron.lua)
 
