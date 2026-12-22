@@ -83,7 +83,6 @@ return {
         -- find
         maps.n[prefix_find .. "j"] = { function() Snacks.picker.jumps() end, desc = "Jump list" }
         maps.n[prefix_find .. "/"] = { function() Snacks.picker.lines() end, desc = "Buffer Lines" }
-        maps.n[prefix_find .. "u"] = { function() Snacks.picker.resume() end, desc = "Resume last" }
         maps.n[prefix_find .. "x"] = { function() Snacks.picker.resume() end, desc = "Resume last" }
         maps.n[prefix_find .. "o"] = { function() Snacks.picker.smart() end, desc = "Find buffers/recent/files" }
         maps.n[prefix_find .. "t"] = { function() require("kraxli.term").pick() end, desc = "Terminals" }
