@@ -10,7 +10,6 @@
 --
 -- Enforced (see M.setup_*): copilot.lua (ghost text + sidekick NES on its client), the Copilot LSP of
 -- vim.lsp (sidekick NES in AstroNvim, <leader>al), sidekick's {file}/{this}/{selection}/... context,
--- codecompanion (buffer/file/selection context, viewport, inline edits, read_file tool, ACP file reads),
 -- Claude Code started by sidekick (`--settings` deny rules). Not covered: other CLI agents (Copilot CLI,
 -- Gemini, agy) reading files on their own, and shell commands that an agent runs.
 local M = {}
@@ -189,96 +188,29 @@ function M.claude_cmd(cmd)
   return cmd
 end
 
--- ── codecompanion.nvim ────────────────────────────────────────────────────────────────────────────
+-- ── the one allowed model ────────────────────────────────────────────────────────────────────────
+--
+-- `vim.g.kraxli_ai_ignore_model` (lua/user/settings.lua) = "provider/model": only this model may see blocked
+-- files (e.g. "ollama/qwen2.5-coder:7b"); "" or unset = no model at all. The provider is the name the AI
+-- plugin uses for it, the model everything after the first "/". No current plugin uses it: Copilot, sidekick
+-- and Claude Code stay blocked. A plugin that talks to a local model asks M.model_allowed(provider, model).
 
-local cc_done = false
-local BLOCKED = "blocked by vim.g.kraxli_ai_ignore: "
+--- The allowed provider and model from vim.g.kraxli_ai_ignore_model (nil = none).
+function M.allowed_model()
+  local v = vim.g.kraxli_ai_ignore_model
+  if type(v) ~= "string" then return nil end
+  local name, model = vim.trim(v):match "^([^/]+)/(.+)$"
+  if not name then return nil end
+  return name, model
+end
 
---- Wraps codecompanion's file/buffer readers: blocked files can't be added as context (/file, /buffer,
---- #buffer, selections, viewport), edited inline, or read by its tools and ACP agents.
-function M.setup_codecompanion()
-  if cc_done then return end
-  local ok, files = pcall(require, "codecompanion.utils.files")
-  if not ok then return end
-  cc_done = true
-  local CC = "CodeCompanion"
-
-  local read, read_lines, read_async = files.read, files.read_lines, files.read_async
-  files.read = function(path, ...)
-    if M.is_blocked(path) then
-      M.warn(CC, path)
-      error(BLOCKED .. path, 2)
-    end
-    return read(path, ...)
-  end
-  files.read_lines = function(path, ...)
-    if M.is_blocked(path) then
-      M.warn(CC, path)
-      return nil, BLOCKED .. path
-    end
-    return read_lines(path, ...)
-  end
-  files.read_async = function(path, callback, ...)
-    if M.is_blocked(path) then
-      M.warn(CC, path)
-      return callback(nil, BLOCKED .. path)
-    end
-    return read_async(path, callback, ...)
-  end
-
-  local buffers = require "codecompanion.utils.buffers"
-  local get_content, get_visible_lines = buffers.get_content, buffers.get_visible_lines
-  buffers.get_content = function(bufnr, ...)
-    if M.is_blocked_buf(bufnr) then
-      local name = vim.api.nvim_buf_get_name(bufnr)
-      M.warn(CC, name)
-      error(BLOCKED .. name, 2)
-    end
-    return get_content(bufnr, ...)
-  end
-  buffers.get_visible_lines = function(...)
-    local lines = get_visible_lines(...)
-    for bufnr in pairs(lines) do
-      if M.is_blocked_buf(bufnr) then lines[bufnr] = nil end
-    end
-    return lines
-  end
-
-  -- the buffer context of every chat / inline / cmd request: no code or selection from a blocked buffer
-  local context = require "codecompanion.utils.context"
-  local get = context.get
-  context.get = function(bufnr, ...)
-    local ret = get(bufnr, ...)
-    if ret and M.is_blocked_buf(ret.bufnr or bufnr) then
-      ret.lines, ret.code, ret.is_visual = {}, false, false
-    end
-    return ret
-  end
-
-  local ok_inline, Inline = pcall(require, "codecompanion.interactions.inline")
-  if ok_inline and Inline.get_target then
-    local get_target = Inline.get_target
-    Inline.get_target = function(self, ...)
-      if M.is_blocked_buf(self.bufnr) then
-        local name = vim.api.nvim_buf_get_name(self.bufnr)
-        M.warn(CC, name)
-        return nil
-      end
-      return get_target(self, ...)
-    end
-  end
-
-  local ok_fs, acp_fs = pcall(require, "codecompanion.interactions.chat.acp.fs")
-  if ok_fs and acp_fs.read_text_file then
-    local read_text_file = acp_fs.read_text_file
-    acp_fs.read_text_file = function(path, ...)
-      if M.is_blocked(path) then
-        M.warn(CC, path)
-        return false, BLOCKED .. path
-      end
-      return read_text_file(path, ...)
-    end
-  end
+--- May this model see blocked files? (Ollama's implicit ":latest" tag counts as the same model.)
+---@param provider? string
+---@param model? string
+function M.model_allowed(provider, model)
+  local name, allowed = M.allowed_model()
+  if not name or provider ~= name then return false end
+  return model == allowed or (not allowed:find ":" and model == allowed .. ":latest")
 end
 
 return M
