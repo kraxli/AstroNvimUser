@@ -239,6 +239,55 @@ return {
     for _, lhs in ipairs { "<C-c>c", "<C-c>l" } do
       pcall(vim.keymap.del, "x", lhs)
     end
+    -- up-to-date lists (user request, 2026-12-25): org.nvim reads loaded buffers before the files, and an
+    -- open agenda view keeps what it showed when it was built.
+    -- 1. before org collects its files: reload unmodified org buffers whose file changed on disk (another
+    --    Neovim, a sync tool; = :checktime, which Neovim otherwise only runs on focus changes)
+    local files = require "org.files"
+    local agenda_files, last_check = files.agenda_files, 0
+    files.agenda_files = function(...)
+      local now = vim.uv.now()
+      if now - last_check > 500 then
+        last_check = now
+        for _, b in ipairs(vim.api.nvim_list_bufs()) do
+          if vim.api.nvim_buf_is_loaded(b) and not vim.bo[b].modified and vim.bo[b].buftype == ""
+            and vim.api.nvim_buf_get_name(b):match "%.org$" then
+            pcall(vim.cmd.checktime, b)
+          end
+        end
+      end
+      return agenda_files(...)
+    end
+    -- 2. an agenda view refreshes when entered again after an org buffer changed (sum of the org buffers'
+    --    changedticks: edits, undo, reloads from disk)
+    local function org_ticks()
+      local sum = 0
+      for _, b in ipairs(vim.api.nvim_list_bufs()) do
+        if vim.api.nvim_buf_is_loaded(b) and vim.bo[b].filetype == "org" then
+          sum = sum + b * 1e6 + vim.api.nvim_buf_get_changedtick(b)
+        end
+      end
+      return sum
+    end
+    local shown = {}
+    local group = vim.api.nvim_create_augroup("kraxli_org_fresh", { clear = true })
+    vim.api.nvim_create_autocmd("FileType", {
+      group = group,
+      pattern = "orgagenda",
+      callback = function(ev) shown[ev.buf] = org_ticks() end,
+    })
+    vim.api.nvim_create_autocmd("BufEnter", {
+      group = group,
+      callback = function(ev)
+        if vim.bo[ev.buf].filetype ~= "orgagenda" then return end
+        local now = org_ticks()
+        if shown[ev.buf] and shown[ev.buf] ~= now then
+          pcall(function() require("org.agenda.view").refresh() end)
+        end
+        shown[ev.buf] = now
+      end,
+    })
+    vim.api.nvim_create_autocmd("BufWipeout", { group = group, callback = function(ev) shown[ev.buf] = nil end })
   end,
   opts = function()
     return {
