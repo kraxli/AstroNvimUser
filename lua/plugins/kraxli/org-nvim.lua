@@ -185,8 +185,8 @@ return {
     { prefix .. "xo", desc = "org: Clock out" },
     { prefix .. "xq", desc = "org: Clock cancel" },
     { "<C-c>a", desc = "org: Agenda" },
-    { "<C-c>c", mode = { "n", "x" }, desc = "org: Capture" },
-    { "<C-c>l", mode = { "n", "x" }, desc = "org: Store link" },
+    { "<C-c>c", desc = "org: Capture" },
+    { "<C-c>l", desc = "org: Store link" },
   },
   init = function()
     vim.api.nvim_create_user_command("OrgActions", open_actions, { desc = "Open gtd-actions.org" })
@@ -234,6 +234,11 @@ return {
       return unpack(res, 2)
     end
     require("org").setup(opts)
+    -- visual <C-c> = yank: org's Emacs keys <C-c>c / <C-c>l in visual mode made it wait 'timeoutlen'
+    -- (capture / store link of a selection: <leader>oc / <leader>ols)
+    for _, lhs in ipairs { "<C-c>c", "<C-c>l" } do
+      pcall(vim.keymap.del, "x", lhs)
+    end
   end,
   opts = function()
     return {

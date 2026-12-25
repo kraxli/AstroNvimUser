@@ -6,6 +6,18 @@ return {
     formatting = { format_on_save = { enabled = false } },
     mappings = {
       n = {
+        -- ]] / [[ = references in every filetype: buffer-local on LspAttach, so they also win over ftplugin
+        -- keys (Python: ]] = next class/function); like LazyVim
+        ["]]"] = {
+          function() Snacks.words.jump(vim.v.count1) end,
+          desc = "Next reference",
+          cond = "textDocument/documentHighlight",
+        },
+        ["[["] = {
+          function() Snacks.words.jump(-vim.v.count1) end,
+          desc = "Previous reference",
+          cond = "textDocument/documentHighlight",
+        },
         ["<Leader>lu"] = {
           function() vim.lsp.buf.references() end,
           desc = "Search usage / ref.",

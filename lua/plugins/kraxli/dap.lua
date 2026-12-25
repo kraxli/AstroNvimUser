@@ -13,7 +13,6 @@ return {
         local dap = function() return require "dap" end
         maps.n["<F5>"] = { function() dap().continue() end, desc = "Debugger: Start" }
         maps.n["<F6>"] = { function() dap().pause() end, desc = "Debugger: Pause" }
-        maps.n["<F7>"] = { function() dap().terminate() end, desc = "Debugger: Stop" } -- AstroNvim: toggle terminal
         maps.n["<S-F5>"] = { function() dap().terminate() end, desc = "Debugger: Stop" }
         maps.n["<C-F5>"] = { function() dap().restart_frame() end, desc = "Debugger: Restart" }
         maps.n["<F8>"] = { function() dap().toggle_breakpoint() end, desc = "Toggle Breakpoint" }

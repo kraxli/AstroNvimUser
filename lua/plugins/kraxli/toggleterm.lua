@@ -3,6 +3,8 @@
 --                         press opens it; hidden: show it at the key's position; shown there: hide it; shown
 --                         elsewhere: move it there.
 --   <Leader>tF / tH / tV  one terminal per position (float / bottom / right), each toggled on its own key.
+--   <F7>, <C-/>           the bottom one (= <Leader>tH; LazyVim: <C-/> / <F7> terminal at the root dir)
+--   <M-;>                 the right one (= <Leader>tV, as in LazyVim); <C-'> and <Leader>tl (= <Leader>gg) removed
 -- Own ids (1000+), so they are not toggleterm's numbered terminals (:ToggleTerm, <Leader>tP, overseer).
 local ids = { shared = 1000, float = 1001, horizontal = 1002, vertical = 1003 }
 local sizes = { horizontal = 10, vertical = 80 } -- as AstroNvim's th / tv
@@ -42,6 +44,23 @@ return {
             ["<Leader>tF"] = { term("float", "float"), desc = "Terminal float (own)" },
             ["<Leader>tH"] = { term("horizontal", "horizontal"), desc = "Terminal horizontal (own)" },
             ["<Leader>tV"] = { term("vertical", "vertical"), desc = "Terminal vertical (own)" },
+            ["<Leader>tl"] = false, -- lazygit: <Leader>gg
+            ["<F7>"] = { term("horizontal", "horizontal"), desc = "Toggle terminal" },
+            ["<C-/>"] = { term("horizontal", "horizontal"), desc = "Toggle terminal" },
+            ["<C-_>"] = { term("horizontal", "horizontal"), desc = "which_key_ignore" }, -- <C-/> in many terminals
+            ["<M-;>"] = { term("vertical", "vertical"), desc = "Toggle terminal (right)" },
+            ["<C-'>"] = false,
+          },
+          i = {
+            ["<F7>"] = { term("horizontal", "horizontal"), desc = "Toggle terminal" },
+            ["<C-'>"] = false,
+          },
+          t = {
+            ["<F7>"] = { term("horizontal", "horizontal"), desc = "Toggle terminal" },
+            ["<C-/>"] = { term("horizontal", "horizontal"), desc = "Toggle terminal" },
+            ["<C-_>"] = { term("horizontal", "horizontal"), desc = "which_key_ignore" },
+            ["<M-;>"] = { term("vertical", "vertical"), desc = "Toggle terminal (right)" },
+            ["<C-'>"] = false,
           },
         },
       },

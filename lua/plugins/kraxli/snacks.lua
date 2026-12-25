@@ -78,7 +78,6 @@ return {
       opts = function(_, opts)
         local maps = opts.mappings
         -- buffers
-        maps.n[prefix_buffer .. "."] = { function() Snacks.picker.buffers() end, desc = "Buffers list" }
         maps.n[prefix_buffer .. "f"] = { function() Snacks.picker.buffers() end, desc = "Buffers list" }
         -- find
         maps.n[prefix_find .. "j"] = { function() Snacks.picker.jumps() end, desc = "Jump list" }

@@ -27,8 +27,6 @@ local function set_buffer_keys(buf)
   map("n", "os", function() I().variable_str() end, "Variable string")
   map("n", "oc", function() I().df_columns() end, "Display (col) names")
   map("n", "oS", function() I().object_summary() end, "Summary")
-  map({ "n", "v" }, "oh", function() I().df_head() end, "Df head")
-  map({ "n", "v" }, "ot", function() I().df_tail() end, "Df tail")
   map({ "n", "v" }, "oT", function() I().get_var_type() end, "Type")
   map({ "n", "v" }, "h", function() I().df_head() end, "Df head")
   map({ "n", "v" }, "t", function() I().df_tail() end, "Df tail")
@@ -38,7 +36,6 @@ local function set_buffer_keys(buf)
 
   -- general
   map("n", "R", "<cmd>IronRepl<CR><ESC>", " Start / toggle REPL")
-  map("n", "T", "<cmd>IronRepl<CR><ESC>", " Start / toggle REPL")
   map("n", "r", "<cmd>IronRestart<CR><ESC>", " Restart REPL")
   map("n", "i", "<cmd>IronFocus<CR>", " Jump (in)to REPL")
   map("n", "H", "<cmd>IronHide<CR>", "Hide REPL")
@@ -56,9 +53,7 @@ local function set_buffer_keys(buf)
   map("n", "I", send_raw(string.char(3)), "Interrupt")
   map("n", "K", function() core().close_repl() end, "Exit / close")
   map("n", "L", send_raw(string.char(12)), "Clear")
-  for _, k in ipairs { "u", "C", "xu", "xc" } do
-    map("n", k, function() core().send_until_cursor() end, "Send until cursor")
-  end
+  map("n", "C", function() core().send_until_cursor() end, "Send until cursor") -- aliases u / xu / xc removed (user request)
 
   -- visidata
   map({ "n", "v" }, "v", function() I().visidata "float" end, "View DF")
