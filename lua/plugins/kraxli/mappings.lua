@@ -12,6 +12,8 @@ return {
     opts = require("astrocore").extend_tbl(opts, {
       mappings = {
         n = {
+          -- <C-§> toggles comments like VS Code's Ctrl+/ (Swiss German keyboard; same in ~/.config/nvim)
+          ["<C-§>"] = { "gcc", remap = true, desc = "Toggle comment" },
           -- AstroNvim defaults removed / replaced
           ["<Leader>q"] = false, -- quarto prefix (buffer-local, kraxli/quarto.lua); quit = <Leader>Q
           ["X"] = "<Nop>",
@@ -78,6 +80,7 @@ return {
           ["<Leader>zb"] = { function() utils().insert_list_bullet() end, desc = "Set bullet" },
         },
         i = {
+          ["<C-§>"] = { "<C-o>gcc", remap = true, desc = "Toggle comment" },
           ["jj"] = { "<Esc>", desc = "Normal mode" },
           ["jk"] = { "<Esc>", desc = "Normal mode" },
           ["<F4>"] = { '<C-R>=strftime("%Y-%m-%d")<CR>', desc = "Time stamp" },
@@ -91,6 +94,7 @@ return {
           ["<F3>"] = { function() utils().sys_app_open() end, desc = "Open with system app" },
         },
         x = {
+          ["<C-§>"] = { "gcgv", remap = true, desc = "Toggle comment (keep selection)" },
           ["zb"] = { "sa*.", remap = true, desc = "Bold selection" },
           ["sb"] = { "sa*.", remap = true, desc = "Bold selection" },
           ["zi"] = { "sa_", remap = true, desc = "Italic selection" },
