@@ -104,7 +104,7 @@ end
 --- What new headings (M-RET, <C-CR>, subheadings, …) and the capture task template `t` get (user decision)
 local new_entry = {
   created = true, -- CREATED: [now]
-  scheduled = true, -- SCHEDULED: <today>
+  scheduled = false, -- SCHEDULED: <today>
   -- CREATED as a real property in a :PROPERTIES: … :END: drawer (found by agenda / property search /
   -- column view); off: a plain `CREATED: [now]` line below the headline (+ planning line), text for org
   properties = false,
