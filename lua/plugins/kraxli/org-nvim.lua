@@ -314,8 +314,19 @@ return {
       ui = { bullets = { "◉", "○", "✸", "✿" }, checkboxes = { " ", "", "✓" } },
       mappings = {
         prefix = prefix,
+        -- org.nvim's pickers (no default keys; user request): <leader>of headlines of all agenda files (title,
+        -- TODO state, tags, file), od today's agenda (deadline: oD), oN open TODOs, oG a tag then its headlines;
+        -- oF headlines of this file (org buffers)
+        global = {
+          pick_headline_all = prefix .. "f",
+          pick_agenda = prefix .. "d",
+          pick_todo = prefix .. "N",
+          pick_tag = prefix .. "G",
+        },
         -- babel <leader>ob… -> <leader>oB…; <leader>ob = cycle TODO state (as <leader>ot) (user request)
         org = vim.tbl_extend("force", babel_keys(), {
+          pick_headline = prefix .. "F",
+          deadline = prefix .. "D", -- (org.nvim: <prefix>d, now today's agenda)
           set_tags = prefix .. ":",
           todo_next = { prefix .. "t", prefix .. "b" },
           todo_prev = prefix .. "T",
