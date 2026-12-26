@@ -36,3 +36,20 @@ Layout:
 - `lua/kraxli/`: my helper modules (`utils`, `commands`, `confirm_popup`, `iron`, `term`, `notes`, `links`, `whichkey`, `os`, `text`).
 - `lua/user/settings.lua`: personal globals (`dirPkd`, …), loaded first from `init.lua`.
 - OS checks only via `require("kraxli.os")` (`is_win` / `is_unix` / `is_mac`): a bare `vim.fn.has(...)` returns 0/1 and 0 is truthy in Lua.
+
+## Org files: deleting a task
+
+Put the cursor on the task's heading line (or anywhere inside the task), then:
+
+| Key | Deletes | Use when |
+|---|---|---|
+| `dar` | the task with its text **and all its sub-tasks** | the normal way |
+| `dah` | only the task's own heading and text; sub-tasks stay | you want to keep the sub-tasks |
+| `<leader>ohd` | the same as `dar`; paste it elsewhere with `<leader>ohp` | moving a task by hand |
+
+`dar` and `dah` are ordinary Vim deletes: `u` undoes them, `p` pastes the task again.
+
+To keep a record instead of deleting:
+
+- `<leader>o$` moves the task to the archive file.
+- `<leader>ohA` adds the `ARCHIVE` tag: the task stays folded and is left out of searches.

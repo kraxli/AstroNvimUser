@@ -189,6 +189,19 @@ return {
     { "<C-c>l", desc = "org: Store link" },
   },
   init = function()
+    -- org.nvim turns its conceal provider off when an org buffer is wiped out (deleting the file in
+    -- neo-tree, :bwipeout), and Neovim raises "Conceal provider is not enabled" if it was already off
+    -- (the provider switch is shared per buffer, e.g. with the treesitter highlighter). Ignore exactly
+    -- that error; org.nvim reads the function when it loads, so wrap it before.
+    local set_conceal = vim.api.nvim__buf_set_conceal_provider
+    if set_conceal and not vim.g.kraxli_conceal_wrapped then
+      vim.g.kraxli_conceal_wrapped = true
+      vim.api.nvim__buf_set_conceal_provider = function(buf, enable)
+        if enable then return set_conceal(buf, enable) end
+        local ok, err = pcall(set_conceal, buf, enable)
+        if not ok and not tostring(err):find("not enabled", 1, true) then error(err, 2) end
+      end
+    end
     vim.api.nvim_create_user_command("OrgActions", open_actions, { desc = "Open gtd-actions.org" })
     vim.api.nvim_create_autocmd("FileType", {
       group = vim.api.nvim_create_augroup("kraxli_org_lists", { clear = true }),
