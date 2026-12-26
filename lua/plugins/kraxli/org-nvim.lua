@@ -305,14 +305,30 @@ return {
   opts = function()
     return {
       org_directory = dir_org,
-      agenda_files = { kos.is_unix and (vim.g.dirPkd or ".") .. "/**/*" or (vim.g.dirPkd or ".") .. "/org/**" },
+      -- only *.org files (user request, 2026-12-26): the *.org_archive files written by <leader>o$ stay out of
+      -- the agenda, TODO lists and tag searches; the text search (<leader>oa s) still searches them
+      agenda_files = { kos.is_unix and (vim.g.dirPkd or ".") .. "/**/*.org" or (vim.g.dirPkd or ".") .. "/org/**/*.org" },
       default_notes_file = file_path_gtd_actions,
       startup_folded = "showeverything",
       -- planning lines / drawers / body indented under the heading text (org-adapt-indentation = t; user request)
       adapt_indentation = true,
       -- CLOSED: [timestamp] when an entry becomes DONE (user request; = nvim-orgmode org_log_done = "time").
-      -- todo_keywords: org.nvim's default { "TODO | DONE" } is what was asked for, so not repeated here
       log_done = "time",
+      -- project / delegation states in every file (user request, 2026-12-26); after "|" = done. Letters =
+      -- keys of the <C-c><C-t> / <leader>oS menu. No forced notes: add one with <C-c><C-z> when useful
+      -- (`WAITING(w@/!)` would ask for a note on every change to WAITING). #+TODO: lines in a file win.
+      -- Two sets so that the next-state keys (cit / <S-Right>, which walk all sets in order) go
+      -- TODO -> DONE first, then NEXT -> WAITING -> CANCELLED -> none (user request)
+      todo_keywords = { "TODO(t) | DONE(d)", "NEXT(n) WAITING(w) | CANCELLED(c)" },
+      -- refile (<leader>or) into any heading up to level 3 of the agenda files and the current file (user
+      -- request; org.nvim's default: only the level-1 headings of the current file), shown as
+      -- file.org/Parent/Child and fuzzy-matched in one picker; "Target/New" creates a new heading (asks)
+      refile = {
+        max_level = 3,
+        use_outline_path = "file",
+        outline_path_complete_in_steps = false,
+        allow_creating_parent_nodes = "confirm",
+      },
       capture = {
         templates = {
           t = {
@@ -324,6 +340,8 @@ return {
           },
         },
       },
+      -- the text search (<leader>oa s / S) also looks into the archive files of the agenda files
+      agenda = { text_search_extra_files = { "agenda-archives" } },
       ui = { bullets = { "◉", "○", "✸", "✿" }, checkboxes = { " ", "", "✓" } },
       mappings = {
         prefix = prefix,
