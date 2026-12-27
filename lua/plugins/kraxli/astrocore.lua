@@ -8,7 +8,8 @@ return {
     options = {
       opt = {
         relativenumber = false,
-        magic = false, -- regex: special characters need a backslash (except ^ and $)
+        -- magic = false dropped (user request, 2026-12-27): Neovim's runtime (help pages) and plugins assume 'magic';
+        -- for a literal search of one pattern start it with \V (e.g. /\Va.b*c), \M = old nomagic rules
       },
       g = {
         autoformat = false, -- no format on save (toggle: <leader>uf buffer / <leader>uF global)
