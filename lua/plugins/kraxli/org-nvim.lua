@@ -359,8 +359,24 @@ return {
           },
         },
       },
-      -- the text search (<leader>oa s / S) also looks into the archive files of the agenda files
-      agenda = { text_search_extra_files = { "agenda-archives" } },
+      agenda = {
+        -- the text search (<leader>oa s / S) also looks into the archive files of the agenda files
+        text_search_extra_files = { "agenda-archives" },
+        -- stuck projects (<leader>oa #; user request, 2026-12-27): headings tagged :project: (not DONE / CANCELLED) with
+        -- no TODO / NEXT / WAITING heading in their subtree
+        stuck_projects = { match = "+project/-DONE-CANCELLED", todo_keywords = { "TODO", "NEXT", "WAITING" } },
+        custom_commands = {
+          -- weekly review (<leader>oa w): week agenda, everything you wait for, stuck projects
+          w = {
+            description = "Weekly review",
+            types = {
+              { type = "agenda", span = "week" },
+              { type = "todo", match = "WAITING", header = "Waiting for" },
+              { type = "stuck", header = "Stuck projects" },
+            },
+          },
+        },
+      },
       ui = { bullets = { "◉", "○", "✸", "✿" }, checkboxes = { " ", "", "✓" } },
       mappings = {
         prefix = prefix,

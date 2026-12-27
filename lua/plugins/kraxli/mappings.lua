@@ -37,8 +37,9 @@ return {
           -- jumps
           ["<M-Right>"] = { "<C-i>", desc = "Move to next position" },
           ["<M-Left>"] = { "<C-o>", desc = "Move to previous position" },
-          ["<BS>"] = { "<C-o>", desc = "Move to previous position" },
-          ["<S-BS>"] = { "<C-i>", desc = "Move to next position" },
+          -- <BS> / <S-BS> = previous / next position: removed (user request, 2026-12-27)
+          -- ["<BS>"] = { "<C-o>", desc = "Move to previous position" },
+          -- ["<S-BS>"] = { "<C-i>", desc = "Move to next position" },
 
           -- buffers
           ["<C-PageDown>"] = { function() buffer().nav(vim.v.count1) end, desc = "Next buffer" },

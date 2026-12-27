@@ -356,8 +356,8 @@ Weekly per project (or in the project meeting):
 
 1. Open the project: `<leader>of`, type its name, `<CR>`; `<S-Tab>` for the overview.
 2. Check the progress cookies (`[2/7]`) and the milestones.
-3. Every subproject has exactly one `NEXT`? Stuck subprojects (no `NEXT`/`TODO`) show up in
-   `<leader>oa` `#` once `stuck_projects` is set (see [section 11](#11-optional-settings-not-active-yet)).
+3. Every project has a next step? `<leader>oa` `#` lists the **stuck projects**: headings tagged
+   `:project:` (not `DONE` / `CANCELLED`) without any `TODO`, `NEXT` or `WAITING` heading below them.
 4. Who is behind? `<leader>oa` `m` → `+project/WAITING` for everything you wait for.
 5. Column view (`<leader>oC`) on the project heading: owners, deadlines, effort at a glance; `e` edits a
    cell, `q` closes it.
@@ -521,10 +521,13 @@ All you're waiting for: `<leader>oa` `T` → `WAITING`. Per person: `<leader>oa`
 
 ### Weekly review (30–60 minutes)
 
+`<leader>oa` `w` opens the **weekly review** view: this week's agenda, then "Waiting for" (all `WAITING`
+tasks), then "Stuck projects", on one page. Tag your project headings `:project:` so they are found.
+
 1. **Inbox**: empty it.
 2. **Waiting**: `<leader>oa` `T` → `WAITING`. Chase what's overdue, `z` for a note.
-3. **Projects**: `<leader>oa` `m` → `+project/!`. Each project: does every subproject have a `NEXT`?
-   Milestones in time? (`<leader>oa` `#` lists stuck projects once configured.)
+3. **Projects**: `<leader>oa` `#` lists the stuck projects (no next step); `<leader>oa` `m` →
+   `+project/!` all open project tasks. Milestones in time?
 4. **People**: open `team.org`, prepare the 1:1 topics.
 5. **Next week**: `<leader>oa` `a`, `f` for next week; reschedule what doesn't fit.
 6. **Clean up**: archive finished tasks and projects (`<leader>o$`). In the agenda: mark entries with
@@ -558,7 +561,8 @@ All you're waiting for: `<leader>oa` `T` → `WAITING`. Per person: `<leader>oa`
 | `s` | full-text search | `invoice`, `+postgres -mysql`, `*` at the start = headings only |
 | `S` | like `s`, TODOs only | `budget` |
 | `n` | agenda + all TODOs | — |
-| `#` | stuck projects | needs `stuck_projects` (section 11) |
+| `#` | stuck projects: `:project:` headings without a TODO / NEXT / WAITING below | — |
+| `w` | weekly review: week agenda + "Waiting for" + "Stuck projects" | — |
 | `/` | regexp in all files, to quickfix | `TODO.*Anna` |
 | `<` | restrict to the current file / subtree first | then any view |
 
@@ -586,8 +590,9 @@ Match syntax (`m`, `M`): `+a-b` = tag a and not b, `a|b` = a or b, `/!` = only n
 These go into the org plugin file's `opts` (`lua/plugins/org.lua` in LazyVim,
 `lua/plugins/kraxli/org-nvim.lua` in AstroNvim). Ask Claude to add any of them to both configs.
 
-Already active (2026-12-26): the TODO states of [3.2](#32-todo-states), `*.org`-only agenda files with the
-archives in the text search, and refiling into all files (`refile.max_level = 3`).
+Already active: the TODO states of [3.2](#32-todo-states), `*.org`-only agenda files with the archives in
+the text search, refiling into all files (`refile.max_level = 3`), stuck projects (`<leader>oa` `#`) and
+the weekly review (`<leader>oa` `w`).
 
 ```lua
 -- 1. ask for a note when a task becomes WAITING or CANCELLED (and log when WAITING ends)
@@ -603,21 +608,14 @@ enforce_todo_dependencies = true,
 tags = { "@anna(a)", "@ben(b)", "@carla(c)", "#backend", "#frontend", "project", "meeting" },
 
 agenda = {
-  -- 5. stuck projects (<leader>oa #): headings tagged project without a TODO/NEXT/WAITING below
-  stuck_projects = { match = "+project/-DONE", todo_keywords = { "NEXT", "TODO", "WAITING" } },
-  -- 6. your own views in the <leader>oa menu
+  -- 5. more views in the <leader>oa menu, next to w (weekly review)
   custom_commands = {
-    w = { description = "Weekly review", types = {
-      { type = "agenda", span = "week" },
-      { type = "todo", match = "WAITING", header = "Waiting for" },
-      { type = "stuck", header = "Stuck projects" },
-    } },
     p = { description = "Projects", type = "tags_todo", match = "+project/!" },
     d = { description = "Delegated by person", type = "tags_todo", match = "/WAITING" },
   },
 },
 
--- 7. more capture templates (add to capture.templates next to t; targets are relative to <vault>/org)
+-- 6. more capture templates (add to capture.templates next to t; targets are relative to <vault>/org)
 -- m = { description = "Meeting", template = "* %^{Title} :meeting:\n  %U\n  - attendees: %?",
 --       target = "meetings.org", datetree = true },
 -- w = { description = "Delegated", template = "* WAITING %? :%^{Who|@anna|@ben|@carla}:\n  SCHEDULED: %^t\n  CREATED: %U" },

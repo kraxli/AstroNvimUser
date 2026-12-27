@@ -41,7 +41,7 @@ up keys.
 | Buffer list | `<leader>bf` (✅ `<leader>b.` removed) | n |
 | Next buffer | `]b`, `L`, `<C-PageDown>` | n |
 | Previous buffer | `[b`, `H`, `<C-PageUp>`, `<leader>bp` | n |
-| Next / previous position (jump list) | `<S-BS>` / `<BS>`, `<M-Right>` / `<M-Left>` | n |
+| Next / previous position (jump list) | `<M-Right>` / `<M-Left>` (and Vim's `<C-i>` / `<C-o>`) | n |
 | Next reference | `]]`, `]r` (✅ also in Python) | n |
 | Vertical split | `\|`, `<leader>uv` | n |
 | Command-line window | `c:`, `<leader>:` | n |
