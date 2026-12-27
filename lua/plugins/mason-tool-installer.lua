@@ -60,9 +60,5 @@ return {
       "markdownlint-cli2",
       "markdown-toc",
     },
-    integrations = {
-      ["mason-lspconfig"] = false,
-      ["mason-nvim-dap"] = false,
-    },
   },
 }

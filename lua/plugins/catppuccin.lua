@@ -17,10 +17,10 @@ return {
       -- disable italics  for treesitter highlights
       LspInlayHint = { style = { "italic" } },
       UfoFoldedEllipsis = { link = "UfoFoldedFg" },
-      ["@parameter"] = { style = {} },
+      ["@variable.parameter"] = { style = {} },
       ["@type.builtin"] = { style = {} },
-      ["@namespace"] = { style = {} },
-      ["@text.uri"] = { style = { "underline" } },
+      ["@module"] = { style = {} },
+      ["@markup.link.url"] = { style = { "underline" } },
       ["@tag.attribute"] = { style = {} },
       ["@tag.attribute.tsx"] = { style = {} },
     },

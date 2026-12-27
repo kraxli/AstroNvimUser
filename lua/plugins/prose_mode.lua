@@ -17,12 +17,12 @@ local configure_prose_mode = function(new_state)
   end
   if vim.b.prose_mode then
     vim.cmd.Pencil()
-    require("astrocore").set_mappings(prose_keymaps, { buffer = true })
+    require("astrocore").set_mappings(prose_keymaps, { buf = 0 })
   else
     vim.cmd.NoPencil()
     for mode, maps in pairs(prose_keymaps) do
       for lhs, _ in pairs(maps) do
-        vim.keymap.del(mode, lhs, { buffer = true })
+        vim.keymap.del(mode, lhs, { buf = 0 })
       end
     end
   end

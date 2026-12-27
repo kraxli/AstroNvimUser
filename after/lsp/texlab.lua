@@ -5,7 +5,7 @@ return {
         ["<Leader>lB"] = { "<Cmd>TexlabBuild<CR>", desc = "LaTeX Build" },
         ["<Leader>lF"] = { "<Cmd>TexlabForward<CR>", desc = "LaTeX Forward Search" },
       },
-    }, { buffer = bufnr })
+    }, { buf = bufnr })
   end,
   settings = {
     texlab = {

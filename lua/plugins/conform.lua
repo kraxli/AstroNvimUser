@@ -18,7 +18,14 @@ return {
 
     opts.formatters_by_ft = {
       ["*"] = function(bufnr)
-        return buf_utils.is_valid(bufnr) and buf_utils.has_filetype(bufnr) and { "injected" } or {}
+        return buf_utils.is_valid(bufnr)
+            and buf_utils.has_filetype(bufnr)
+            and not vim.tbl_contains({
+              -- ignored filetypes
+              "sshconfig",
+            }, vim.bo[bufnr].filetype)
+            and { "injected" }
+          or {}
       end,
       packer = { "packer_fmt" },
       toml = { "taplo" },
@@ -29,7 +36,7 @@ return {
       sql = { "sqlfluff" },
       python = { "isort", "black" },
       ["_"] = function(bufnr)
-        if #vim.lsp.get_clients { bufnr = bufnr, method = "textDocument/formatting" } then
+        if #vim.lsp.get_clients { bufnr = bufnr, method = "textDocument/formatting" } > 0 then
           return { lsp_format = "last" }
         elseif buf_utils.is_valid(bufnr) and buf_utils.has_filetype(bufnr) then
           return { "trim_whitespace", "trim_newlines", "squeeze_blanks" }

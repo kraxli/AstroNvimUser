@@ -58,7 +58,7 @@ return {
               desc = "Detach AI CLI",
             },
             [prefix .. "s"] = {
-              function() require("sidekick.cli").select { filter = { intalled = true } } end,
+              function() require("sidekick.cli").select { filter = { installed = true } } end,
               desc = "Select an AI CLI",
             },
             [prefix .. "t"] = {

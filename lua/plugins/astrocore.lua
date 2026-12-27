@@ -91,7 +91,6 @@ return {
           yml = yaml_ft,
           j2 = "jinja",
           jinja2 = "jinja",
-          jinja = "jinja",
         },
         filename = {
           ["docker-compose.yaml"] = "yaml.docker-compose",

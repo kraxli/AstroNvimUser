@@ -41,6 +41,9 @@ return {
       local opt = vim.tbl_get(opts, "options", "opt")
       if opt then opt.cmdheight = nil end
 
+      if not opts.treesitter then opts.treesitter = {} end
+      opts.treesitter.highlight = false
+
       local maps = assert(opts.mappings)
 
       -- basic actions
@@ -107,5 +110,4 @@ return {
       maps.n["<Leader>lf"] = function() require("vscode-neovim").action "editor.action.formatDocument" end
     end,
   },
-  { "nvim-treesitter/nvim-treesitter", opts = { highlight = { enable = false } } },
 }
