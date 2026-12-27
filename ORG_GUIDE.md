@@ -2,7 +2,7 @@
 
 How to run projects, teams, delegated work and your own tasks with **org.nvim** in this config, from the
 first capture to the archived project. The same file is in both configs (`~/.config/nvim` and
-`~/.config/nvim-astro-cl`); the few keys that differ are listed in [section 1](#1-keys-that-differ-between-the-two-configs).
+`~/.config/nvim-astro-cl`), and so are the keys (see [section 1](#1-keys-with-several-options)).
 
 `<leader>` is `Space`. "In org files" means the key only works in a buffer with an `.org` file.
 Everything in sections 2–10 works with your config **as it is now**; section 11 lists optional settings
@@ -10,7 +10,7 @@ that make some workflows smoother (not active).
 
 Contents:
 
-1. [Keys that differ between the two configs](#1-keys-that-differ-between-the-two-configs)
+1. [Keys with several options](#1-keys-with-several-options)
 2. [Your setup in a nutshell](#2-your-setup-in-a-nutshell)
 3. [The building blocks (cheat sheet)](#3-the-building-blocks-cheat-sheet)
 4. [How to lay out your files](#4-how-to-lay-out-your-files)
@@ -25,16 +25,17 @@ Contents:
 
 ---
 
-## 1. Keys that differ between the two configs
+## 1. Keys with several options
 
-| Action | LazyVim (`~/.config/nvim`) | AstroNvim (`~/.config/nvim-astro-cl`) |
-|---|---|---|
-| Next TODO state | `cit` or `<leader>ob` | `<leader>ot` or `<leader>ob` |
-| Previous TODO state | `ciT` | `<leader>oT` |
-| Set tags | `<leader>ot` | `<leader>o:` |
-| Open link / date / footnote at the cursor | `<CR>` or `gx` | `<leader>oO` |
+The org keys are the same in both configs. Some actions have several keys; use whichever you like:
 
-Everywhere below, "next TODO state" and "set tags" mean the key of your config from this table.
+| Action | Keys (in org files) |
+|---|---|
+| Next TODO state | `cit`, `<leader>ot`, `<leader>ob`, `<S-Right>` |
+| Previous TODO state | `ciT`, `<leader>oT`, `<S-Left>` |
+| Set tags | `<leader>o:` |
+| Open link / date / footnote at the cursor | `<CR>`, `gx`, `<leader>oO` |
+| Tables | `<leader>o\|…` or `<leader>o7…` (`7` = the key of `\|`): `c` create, `r` / `R` insert / delete row, `i` / `I` insert / delete column, `-` line, `s` sort, `f` recalculate, `t` transpose |
 
 ---
 
@@ -95,7 +96,7 @@ next heading of the same or a higher level is its **subtree**.
 
 | Key | Action |
 |---|---|
-| next TODO state (see [1](#1-keys-that-differ-between-the-two-configs)), `<S-Right>` / `<S-Left>` | cycle `TODO` → `DONE` → none |
+| `cit` / `ciT`, `<leader>ot` / `<leader>oT`, `<S-Right>` / `<S-Left>` | next / previous state (`TODO` → `DONE` → `NEXT` → `WAITING` → `CANCELLED` → none) |
 | `<leader>oS` | pick a state from a list |
 | `<C-c><C-t>` | change the state; with fast keys (`TODO(t)`) a key menu |
 
@@ -109,7 +110,7 @@ Your config has these states in **every** org file:
 | `DONE` | `d` | done (greyed out, `CLOSED:` line) |
 | `CANCELLED` | `c` | dropped (also counts as done) |
 
-- Next TODO state cycles `TODO` → `DONE` → `NEXT` → `WAITING` → `CANCELLED` → none → `TODO`, so a plain
+- Next TODO state (`cit`, `<leader>ot`) cycles `TODO` → `DONE` → `NEXT` → `WAITING` → `CANCELLED` → none → `TODO`, so a plain
   task is done with one press. To jump straight to one state, use `<C-c><C-t>` or `<leader>oS` and press
   its letter (e.g. `w`).
 - Technically these are two sets, `TODO | DONE` and `NEXT WAITING | CANCELLED`; this only matters for
@@ -124,7 +125,7 @@ Your config has these states in **every** org file:
 | Key | Action |
 |---|---|
 | `<S-Up>` / `<S-Down>` on a heading, `<leader>o,` | raise / lower / set the priority `[#A]` `[#B]` `[#C]` |
-| set tags (see [1](#1-keys-that-differ-between-the-two-configs)) | edit the tags `:work:@anna:` at the end of the heading; in visual mode: one tag for all selected headings |
+| `<leader>o:` | edit the tags `:work:@anna:` at the end of the heading; in visual mode: one tag for all selected headings |
 | `<leader>op` / `<leader>oP` | set / delete a property in the `:PROPERTIES:` drawer |
 | `<leader>oxe` | set the effort estimate (`Effort` property, e.g. `2:00`) |
 | `<leader>oC` | toggle the column view (a table of the subtree's headings and properties) |
@@ -180,7 +181,7 @@ A heading's body can hold checklists for small steps that don't need their own h
 | `<leader>ols` | store a link to the heading under the cursor |
 | `<leader>oli` / `<leader>olL` | insert a link (picks the stored ones) / insert the last stored link |
 | `<leader>olI` | give the heading a unique `ID` (links via ID survive renames and moves) |
-| open link (see [1](#1-keys-that-differ-between-the-two-configs)), `<C-c>&` | follow a link / jump back |
+| `<CR>` / `gx` / `<leader>oO`, `<C-c>&` | follow a link / jump back |
 
 Links: `[[file:other.org::*Heading]]`, `[[id:2c4f…]]`, `[[https://…][text]]`. Use ID links for
 dependencies between projects ("blocked by [[id:…][DB schema]]").
@@ -326,7 +327,7 @@ Structure: project → subprojects / workstreams → tasks → checklists.
 
 How to build it with keys:
 
-1. `<M-CR>` for the project heading, set tags (`project`), `<leader>oD` for the final deadline.
+1. `<M-CR>` for the project heading, `<leader>o:` for the tag `project`, `<leader>oD` for the final deadline.
 2. `<leader>ois` for each subproject, `<M-CR>` for siblings. Tag each subproject with its team and owner
    (`:#backend:@anna:`): **tags are inherited**, so every task below counts as Anna's / backend's.
 3. Tasks with `<M-S-CR>` (TODO heading) under the subprojects; mark the next step of each subproject
