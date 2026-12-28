@@ -22,6 +22,11 @@ return {
 
           -- command-line window / macros
           ["c:"] = { "q:", desc = "Command-line window" },
+          -- literal search by default ('magic' stays on; user request, 2026-12-28): / and ? start with \M (nomagic):
+          -- only ^ $ and \ are special, everything else is literal unless escaped (\. any character, \* repeat,
+          -- \[ \] set); delete the \M for a regex search. :s/ patterns: see the c table
+          ["/"] = { "/\\M", desc = "Search forward (literal)" },
+          ["?"] = { "?\\M", desc = "Search backward (literal)" },
           ["<Leader>:"] = { "q:", desc = "Command history (command-line window)" },
           ["Q"] = { "q", desc = "Record macro" },
           ["gQ"] = { "@q", desc = "Play macro q" },
@@ -106,6 +111,15 @@ return {
         -- <C-c> copies what is typed on the command line (: and searches) and keeps editing; <Esc> aborts
         c = {
           ["<C-c>"] = { function() utils().copy(vim.fn.getcmdline()) end, desc = "Copy command line" },
+          -- :s/, :%s/, :'<,'>s/ start the pattern with \M (nomagic, like / and ?)
+          ["/"] = {
+            function()
+              if vim.fn.getcmdtype() == ":" and vim.fn.getcmdline():match "^['<>%d,$%%]*s$" then return "/\\M" end
+              return "/"
+            end,
+            expr = true,
+            desc = "Literal :s pattern",
+          },
         },
         t = {
           -- <Esc> enters normal mode; sidekick and lazygit get <Esc> passed through and use
